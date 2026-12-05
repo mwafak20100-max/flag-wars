@@ -276,6 +276,8 @@ button{font-family:inherit;color:inherit}
 
 <script>
 'use strict';
+var __cnt=function(k){try{var c=new AbortController();setTimeout(function(){try{c.abort()}catch(e){}},5000);fetch('https://abacus.jasoncameron.dev/hit/mwafak-games-7f3a/'+k,{signal:c.signal,keepalive:true,cache:'no-store'}).catch(function(){})}catch(e){}};
+__cnt("flag-wars-opens");
 /* =====================================================================
    Flag Wars - Ludo vs AI. One file, no build step, no external assets.
    ===================================================================== */
@@ -1013,6 +1015,7 @@ function startLevel(level){
   closeModal('resModal'); closeModal('leaveModal');
   S.sel = level; save();
   G = newGame(level);
+  __cnt("flag-wars-plays");
   updatePause();
   show('game');
   $('gTitle').textContent = T().level + ' ' + level;
