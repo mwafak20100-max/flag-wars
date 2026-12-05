@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Flag Wars</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0b1220;--bg2:#111a2e;--card:#17223a;--card2:#1f2d4a;--text:#f1f5f9;--muted:#93a4c0;
+  --accent:#fbbf24;--accent2:#38bdf8;--good:#22c55e;--bad:#ef4444;--border:#2b3b5e;
+  --red:#ef4444;--green:#22c55e;--yellow:#facc15;--blue:#3b82f6;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Segoe UI',Roboto,Tahoma,Arial,sans-serif;background:radial-gradient(120% 80% at 50% 0%,#17254a 0%,var(--bg) 60%);color:var(--text);
+  overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#app{position:fixed;inset:0;max-width:520px;margin:0 auto;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.screen>*{flex-shrink:0}
+.screen{display:none;flex:1;min-height:0;flex-direction:column}
+.screen.on{display:flex}
+button{font-family:inherit;color:inherit}
+.btn{border:none;border-radius:14px;padding:13px 16px;font-size:15px;font-weight:700;cursor:pointer;line-height:1.25;transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btnPrimary{background:linear-gradient(180deg,#fcd34d,#f59e0b);color:#2a1a02;box-shadow:0 6px 18px rgba(245,158,11,.35)}
+.btnGhost{background:var(--card2);border:1px solid var(--border)}
+.iconBtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--border);background:var(--card2);font-size:17px;cursor:pointer;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.iconBtn:active{transform:scale(.94)}
+
+/* ---------- Menu ---------- */
+#menu{overflow-y:auto;padding:12px 14px 20px;gap:14px}
+.topbar{display:flex;align-items:center;gap:8px}
+.topbar .brand{flex:1;font-size:19px;font-weight:800;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#langSel{appearance:none;-webkit-appearance:none;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:12px;height:38px;padding:0 12px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer}
+.hero{background:linear-gradient(160deg,#1c2c52,#141f38);border:1px solid var(--border);border-radius:22px;padding:18px 14px;text-align:center;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:-40% -20% auto auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(251,191,36,.18),transparent 70%)}
+.heroFlag{font-size:64px;line-height:1.1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.heroName{font-size:18px;font-weight:800;margin-top:2px}
+.heroSub{font-size:13px;color:var(--muted);margin:2px 0 14px}
+.heroBtns{display:flex;gap:10px}
+.heroBtns .btnPrimary{flex:1 1 auto;font-size:17px;padding:15px}
+.sectionTitle{font-size:14px;font-weight:700;color:var(--muted);margin:2px 2px -4px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.lvl{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:10px 4px 9px;text-align:center;cursor:pointer;position:relative}
+.lvl:active{transform:scale(.96)}
+.lvl .n{font-size:22px;font-weight:800}
+.lvl .d{font-size:11px;color:var(--muted);margin-top:1px}
+.lvl .st{font-size:13px;letter-spacing:1px;margin-top:3px;min-height:17px;color:var(--accent)}
+.lvl.sel{border-color:var(--accent);background:#2a2412}
+.lvl.lock{opacity:.5}
+.lvl .tk{font-size:10px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 4px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--accent);font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;color:var(--muted)}
+.btnRow{display:flex;gap:10px}
+.btnRow .btn{flex:1}
+.foot{text-align:center;color:var(--muted);font-size:11px;padding:2px 0}
+.donateLink{display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:14px;padding:5px 14px;font-size:12px;cursor:pointer;margin-bottom:8px}
+
+/* country picker */
+#picker{padding:12px 14px;gap:10px}
+#picker h2{font-size:17px}
+#searchBox{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:15px;outline:none;font-family:inherit;user-select:text;-webkit-user-select:text}
+#countryGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1;min-height:0;overflow-y:auto;align-content:start}
+.cItem{background:var(--card);border:2px solid transparent;border-radius:12px;padding:10px 4px;text-align:center;cursor:pointer;font-size:12.5px;line-height:1.3}
+.cItem:active{transform:scale(.96)}
+.cItem .fl{font-size:30px;display:block;margin-bottom:3px}
+.cItem.selected{border-color:var(--accent)}
+#noCountry{display:none;color:var(--muted);font-size:13px}
+
+/* ---------- Game ---------- */
+#game{direction:ltr;padding:6px 8px 8px;gap:10px;justify-content:center}
+#ctrl{margin-top:2px}
+.gHead{display:flex;align-items:center;gap:8px}
+.gHead .ttl{flex:1;text-align:center;font-weight:800;font-size:15px}
+.gHead .ttl small{display:block;font-weight:600;font-size:11px;color:var(--muted)}
+.cards{display:flex;gap:8px}
+.pcard{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--border);border-radius:14px;padding:6px 9px;transition:border-color .2s,box-shadow .2s,background .2s}
+.pcard .fl{font-size:26px;line-height:1}
+.pcard .nm{flex:1;min-width:0}
+.pcard .nm b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .nm i{font-style:normal;font-size:10.5px;color:var(--muted)}
+.pips{display:flex;gap:3px;flex:0 0 auto}
+.pips u{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.14);display:block}
+.pips u.on{background:var(--c);box-shadow:0 0 6px var(--c)}
+.pcard.active{border-color:var(--c);box-shadow:0 0 0 2px var(--c),0 0 18px -2px var(--c);background:var(--card2)}
+.pcard .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:0 0 auto}
+#zone{flex:0 0 auto;display:flex;flex-direction:column;gap:8px}
+#boardWrap{flex:0 0 auto;display:flex;justify-content:center}
+#cv{display:block;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.55);touch-action:manipulation}
+#ctrl{display:flex;align-items:center;gap:12px;min-height:84px}
+#status{flex:1;font-size:14px;line-height:1.4;font-weight:600;color:var(--text);min-height:40px;display:flex;align-items:center}
+#diceBtn{position:relative;flex:0 0 auto;width:74px;height:74px;border:none;background:none;cursor:pointer;padding:0}
+#dice{width:100%;height:100%;border-radius:18px;background:linear-gradient(145deg,#fff,#dbe3ef);
+  box-shadow:inset 0 -5px 0 rgba(0,0,0,.12),0 8px 20px rgba(0,0,0,.45);border:4px solid var(--c,#cbd5e1);
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:9px;transition:border-color .2s}
+#dice i{border-radius:50%;margin:auto;width:78%;height:78%;background:transparent}
+#dice i.p{background:#0f172a;box-shadow:inset 0 2px 3px rgba(255,255,255,.2)}
+#diceBtn.ready #dice{animation:pulse 1s ease-in-out infinite}
+#diceBtn.rolling #dice{animation:shake .35s linear infinite}
+@keyframes pulse{50%{transform:scale(1.09);box-shadow:inset 0 -5px 0 rgba(0,0,0,.12),0 0 26px var(--c,#fff)}}
+@keyframes shake{0%{transform:rotate(0)}25%{transform:rotate(-12deg) translateY(-3px)}75%{transform:rotate(12deg) translateY(-3px)}100%{transform:rotate(0)}}
+#tapHint{position:absolute;inset-inline:0;bottom:-14px;text-align:center;font-size:10px;color:var(--accent);font-weight:700;pointer-events:none}
+
+/* ---------- Modals ---------- */
+.modal{position:fixed;inset:0;background:rgba(3,7,18,.78);z-index:200;display:none;align-items:center;justify-content:center;padding:18px}
+.modal.open{display:flex}
+.mCard{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px;width:100%;max-width:370px;max-height:92%;overflow-y:auto;display:flex;flex-direction:column;gap:10px;animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.mTitle{font-size:18px;font-weight:800;text-align:center}
+.mNote{font-size:13px;color:var(--muted);line-height:1.6}
+.howList{list-style:none;display:flex;flex-direction:column;gap:7px}
+.howList li{font-size:13px;line-height:1.5;background:var(--bg2);border-radius:10px;padding:8px 10px}
+.resBig{font-size:54px;text-align:center;line-height:1.1}
+.resStars{font-size:30px;text-align:center;color:var(--accent);letter-spacing:4px}
+.resPts{text-align:center;font-weight:800;color:var(--accent);font-size:16px}
+.walletLabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.addrBox{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;line-height:1.5;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;word-break:break-all;direction:ltr;text-align:center;user-select:all;-webkit-user-select:all}
+.mClose{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:6px;text-decoration:underline}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);color:var(--text);padding:10px 18px;border-radius:22px;font-size:14px;z-index:400;border:1px solid var(--border);max-width:90vw;text-align:center;line-height:1.4;display:none}
+
+.ic{width:1.15em;height:1.15em;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
+.ic.f{fill:currentColor;stroke:none}
+.btn,.heroBtns .btn{display:flex;align-items:center;justify-content:center;gap:8px}
+.iconBtn .ic{width:19px;height:19px}
+.logo{width:30px;height:30px;flex:0 0 auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+.brand{display:flex;align-items:center;gap:9px}
+.flg{display:block;border-radius:50%;object-fit:cover;background:#fff}
+.heroFlagWrap{width:92px;height:92px;margin:0 auto 8px;border-radius:50%;padding:4px;background:conic-gradient(#ef4444,#facc15,#22c55e,#3b82f6,#ef4444);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 30px rgba(251,191,36,.18);position:relative}
+.heroFlagWrap img{width:100%;height:100%;border:3px solid #0f1830;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.pcard .flg{width:34px;height:34px;border:2.5px solid var(--c);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.cItem .flg{width:44px;height:44px;margin:0 auto 6px;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.lvl .ic{width:22px;height:22px;color:var(--muted);margin-top:2px}
+.st .ic{width:14px;height:14px;margin:0 1px}
+.st .ic.on{color:#fbbf24}.st .ic.off{color:#3a4a6c}
+.resStars .ic{width:34px;height:34px;margin:0 3px}
+.resStars .ic.on{color:#fbbf24;filter:drop-shadow(0 2px 6px rgba(251,191,36,.5))}.resStars .ic.off{color:#3a4a6c}
+.resBig{display:flex;justify-content:center}
+.resBig .ic{width:64px;height:64px;color:#fbbf24}
+.resBig .flg{width:72px;height:72px;border:4px solid #fff}
+.hero .heroBtns{position:relative}
+.stat b{letter-spacing:.2px}
+.lvl{background:linear-gradient(180deg,var(--card2),var(--card))}
+.pcard{background:linear-gradient(180deg,var(--card2),var(--card))}
+#diceBtn{filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+.ic .f{fill:currentColor;stroke:none}
+.lvl .n{line-height:1.25}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= MENU ================= -->
+  <section id="menu" class="screen on">
+    <div class="topbar">
+      <div class="brand"><span id="logoBox"></span><span id="tTitle"></span></div>
+      <button class="iconBtn" id="soundBtn" aria-label="sound"></button>
+      <select id="langSel" aria-label="Language">
+        <option value="ar">العربية</option><option value="en">English</option><option value="ru">Русский</option>
+        <option value="es">Español</option><option value="id">Indonesia</option>
+      </select>
+    </div>
+
+    <div class="hero">
+      <div class="heroFlagWrap"><img class="flg" id="heroFlag" alt=""></div>
+      <div class="heroName" id="heroName"></div>
+      <div class="heroSub" id="heroSub"></div>
+      <div class="heroBtns">
+        <button class="btn btnPrimary" id="playBtn"></button>
+        <button class="btn btnGhost" id="changeBtn"></button>
+      </div>
+    </div>
+
+    <div class="sectionTitle" id="tLevels"></div>
+    <div class="levels" id="levels"></div>
+
+    <div class="stats">
+      <div class="stat"><b id="sWins">0</b><span id="tWins"></span></div>
+      <div class="stat"><b id="sGames">0</b><span id="tGames"></span></div>
+      <div class="stat"><b id="sPts">0</b><span id="tPts"></span></div>
+    </div>
+
+    <div class="btnRow">
+      <button class="btn btnGhost" id="howBtn"></button>
+    </div>
+
+    <div class="foot">
+      <div id="tFooter"></div>
+    </div>
+  </section>
+
+  <!-- ================= COUNTRY PICKER ================= -->
+  <section id="picker" class="screen">
+    <div class="topbar">
+      <h2 id="tPick" style="flex:1"></h2>
+      <button class="iconBtn" id="pickBack" aria-label="back" data-ic="close"></button>
+    </div>
+    <input id="searchBox" type="text" autocomplete="off">
+    <div id="countryGrid"></div>
+    <div id="noCountry"></div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="game" class="screen">
+    <div class="gHead">
+      <button class="iconBtn" id="gBack" aria-label="back" data-ic="close"></button>
+      <div class="ttl"><span id="gTitle"></span><small id="gSub"></small></div>
+      <button class="iconBtn" id="gHow" aria-label="help" data-ic="help"></button>
+    </div>
+    <div id="zone">
+      <div class="cards"><div class="pcard" id="pc0"></div><div class="pcard" id="pc1"></div></div>
+      <div id="boardWrap"><canvas id="cv"></canvas></div>
+      <div class="cards"><div class="pcard" id="pc3"></div><div class="pcard" id="pc2"></div></div>
+    </div>
+    <div id="ctrl">
+      <button id="diceBtn" aria-label="dice"><div id="dice"></div><div id="tapHint"></div></button>
+      <div id="status"></div>
+    </div>
+  </section>
+</div>
+
+<div id="toast"></div>
+
+<!-- Result -->
+<div class="modal" id="resModal"><div class="mCard">
+  <div class="resBig" id="resIcon"></div>
+  <div class="mTitle" id="resTitle"></div>
+  <div class="resStars" id="resStars"></div>
+  <div class="resPts" id="resPts"></div>
+  <div class="mNote" id="resNote" style="text-align:center"></div>
+  <button class="btn btnPrimary" id="resNext"></button>
+  <button class="btn btnGhost" id="resAgain"></button>
+  <button class="mClose" id="resMenu"></button>
+</div></div>
+
+<!-- How to play -->
+<div class="modal" id="howModal"><div class="mCard">
+  <div class="mTitle" id="howTitle"></div>
+  <ul class="howList" id="howList"></ul>
+  <button class="btn btnPrimary" id="howClose"></button>
+</div></div>
+
+<!-- Leave -->
+<div class="modal" id="leaveModal"><div class="mCard">
+  <div class="mTitle" id="leaveTitle"></div>
+  <div class="mNote" id="leaveNote" style="text-align:center"></div>
+  <button class="btn btnPrimary" id="leaveStay"></button>
+  <button class="btn btnGhost" id="leaveYes"></button>
+</div></div>
+
+
+<script>
+'use strict';
+/* =====================================================================
+   Flag Wars - Ludo vs AI. One file, no build step, no external assets.
+   ===================================================================== */
+/* Ad adapter configuration.
+   provider 'none'         no network requests at all (this is the shipped portal build).
+   provider 'gamemonetize' GameMonetize HTML5 SDK; fill in gameId from their dashboard.
+   The only code that touches an ad SDK is the Ads object further down. */
+const AD_CONFIG = { provider: 'none', gameId: '' };
+const interstitialEvery = () => LEVELS.length > 8 ? 3 : 2;   /* every 2 finished games, every 3 if the level list is long */
+const AD_REWARD = 25;
+
+const $ = id => document.getElementById(id);
+const tg = null;   /* web build: no host app object */
+function haptic(kind){ try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(kind || 'light'); } catch (e) {} }
+let paused = false;                                  /* true while a dialog covers a running match */
+const sleep = ms => new Promise(r => {
+  let left = ms, last = performance.now();
+  (function tick(){
+    const now = performance.now();
+    if (!paused) left -= now - last;
+    last = now;
+    left <= 0 ? r() : setTimeout(tick, Math.min(left, 60));
+  })();
+});
+
+/* ---------------------------- Icons (inline SVG) ---------------------------- */
+const ICONS = {
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  help:'<circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7M12 17h.01"/>',
+  soundOn:'<path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5H4z" class="x"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.5a8 8 0 0 1 0 11"/>',
+  soundOff:'<path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>',
+  play:'<path d="M7 4.5v15l12.5-7.5z" class="fill"/>',
+  share:'<circle cx="18" cy="5.5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="18.5" r="2.8"/><path d="M8.5 10.6l7-3.8M8.5 13.4l7 3.8"/>',
+  ad:'<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10.2 9.2l4.6 2.8-4.6 2.8z" class="fill"/>',
+  heart:'<path d="M12 20.5s-7.5-4.6-9-9.6C1.8 7 4 4.2 7 4.2c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3 0 5.2 2.8 4 6.7-1.5 5-9 9.6-9 9.6z"/>',
+  star:'<path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" class="fill"/>',
+  lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0V4z" class="fill"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11M12 14v4M8 20h8"/>',
+  flag:'<path d="M5 21V4M5 4.5h12l-2 4 2 4H5"/>',
+  retry:'<path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/>'
+};
+function ic(name, extra){
+  const body = ICONS[name].replace(/class="fill"/g, 'class="f"').replace(/class="x"/g, '');
+  return '<svg class="ic ' + (extra || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + body + '</svg>';
+}
+function setBtn(el, icon, text){ el.innerHTML = (icon ? ic(icon) : '') + '<span></span>'; el.lastChild.textContent = text; }
+function starsHTML(n, total){
+  let h = ''; for (let i = 0; i < total; i++) h += ic('star', i < n ? 'on' : 'off'); return h;
+}
+$('logoBox').innerHTML = '<svg class="logo" viewBox="0 0 32 32"><rect x="1" y="1" width="14" height="14" rx="4" fill="#ef4444"/><rect x="17" y="1" width="14" height="14" rx="4" fill="#22c55e"/><rect x="1" y="17" width="14" height="14" rx="4" fill="#3b82f6"/><rect x="17" y="17" width="14" height="14" rx="4" fill="#facc15"/><circle cx="16" cy="16" r="6.5" fill="#fff"/><circle cx="14" cy="14" r="1.2" fill="#0f172a"/><circle cx="18" cy="18" r="1.2" fill="#0f172a"/><circle cx="18" cy="14" r="1.2" fill="#0f172a"/><circle cx="14" cy="18" r="1.2" fill="#0f172a"/></svg>';
+document.querySelectorAll('[data-ic]').forEach(b => { b.innerHTML = ic(b.dataset.ic); });
+
+/* ---------------------------- Flags (drawn, no emoji) ----------------------------
+   30x20 design box. Ops: r rect, c circle, ring, p polygon, l line, s star, sl star outline. */
+const FLAGS = (function(){
+  const us = [['r',0,0,30,20,'#fff']];
+  for (let i = 0; i < 13; i += 2) us.push(['r',0,i * 20 / 13,30,20 / 13,'#B22234']);
+  us.push(['r',0,0,13,10.77,'#3C3B6E']);
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 5; x++) us.push(['c',1.6 + x * 2.4 + (y % 2) * 1.2,1.6 + y * 2.3,.55,'#fff']);
+  return {
+  IN:{ st:['h',['#FF9933','#fff','#138808']], ov:[['ring',15,10,2.6,.5,'#000080']] },
+  ID:{ st:['h',['#E70011','#fff']] },
+  PK:{ st:['v',['#01411C']], ov:[['r',0,0,7.5,20,'#fff'],['c',19,10,5.2,'#fff'],['c',20.6,9,4.4,'#01411C'],['s',22.6,7.6,1.7,'#fff']] },
+  EG:{ st:['h',['#CE1126','#fff','#111']], ov:[['r',13.6,8.4,2.8,3.2,'#C09300']] },
+  SA:{ st:['v',['#006C35']], ov:[['r',9,6.5,12,1.5,'#fff'],['r',8,13,14,1.1,'#fff'],['r',9,10,12,1,'#fff']] },
+  AE:{ st:['h',['#00732F','#fff','#111']], ov:[['r',0,0,7.5,20,'#FF0000']] },
+  MA:{ st:['v',['#C1272D']], ov:[['sl',15,10.4,4.6,.8,'#006233']] },
+  IQ:{ st:['h',['#CE1126','#fff','#111']], ov:[['r',9,8.6,12,2.8,'#007A3D']] },
+  TR:{ st:['v',['#E30A17']], ov:[['c',11,10,5.3,'#fff'],['c',12.4,10,4.2,'#E30A17'],['s',17,10,2.4,'#fff']] },
+  BD:{ st:['v',['#006A4E']], ov:[['c',13,10,6,'#F42A41']] },
+  BR:{ st:['v',['#009C3B']], ov:[['p',[15,1.8,28,10,15,18.2,2,10],'#FFDF00'],['c',15,10,4.6,'#002776'],['l',10.6,9.4,19.4,11.6,1,'#fff']] },
+  MX:{ st:['v',['#006847','#fff','#CE1126']], ov:[['c',15,10,2.5,'#8a6b3a']] },
+  PE:{ st:['v',['#D91023','#fff','#D91023']] },
+  ES:{ st:['h',['#AA151B','#F1BF00','#AA151B'],[1,2,1]] },
+  US:{ st:null, ov:us },
+  GB:{ st:['v',['#012169']], ov:[['l',0,0,30,20,4,'#fff'],['l',30,0,0,20,4,'#fff'],['l',0,0,30,20,1.6,'#C8102E'],['l',30,0,0,20,1.6,'#C8102E'],['r',12,0,6,20,'#fff'],['r',0,7,30,6,'#fff'],['r',13,0,4,20,'#C8102E'],['r',0,8,30,4,'#C8102E']] },
+  FR:{ st:['v',['#0055A4','#fff','#EF4135']] },
+  DE:{ st:['h',['#111','#DD0000','#FFCE00']] },
+  IT:{ st:['v',['#009246','#fff','#CE2B37']] },
+  RU:{ st:['h',['#fff','#0039A6','#D52B1E']] },
+  NG:{ st:['v',['#008751','#fff','#008751']] },
+  JP:{ st:['v',['#fff']], ov:[['c',15,10,6,'#BC002D']] },
+  CA:{ st:['v',['#D52B1E','#fff','#D52B1E'],[1,2,1]], ov:[['s',15,10.4,3.8,'#D52B1E'],['r',14.6,12,.8,3,'#D52B1E']] },
+  AR:{ st:['h',['#74ACDF','#fff','#74ACDF']], ov:[['c',15,10,2,'#F6B40E']] },
+  CO:{ st:['h',['#FCD116','#003893','#CE1126'],[2,1,1]] },
+  PH:{ st:['h',['#0038A8','#CE1126']], ov:[['p',[0,0,0,20,13,10],'#fff'],['c',3.6,10,1.5,'#FCD116']] },
+  UA:{ st:['h',['#0057B8','#FFD700']] },
+  PL:{ st:['h',['#fff','#DC143C']] }
+  };
+})();
+function starPath(c, cx, cy, r, pts){
+  pts = pts || 5; c.beginPath();
+  for (let i = 0; i < pts * 2; i++){
+    const a = -Math.PI / 2 + i * Math.PI / pts, rr = i % 2 ? r * .42 : r;
+    c.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+  }
+  c.closePath();
+}
+function drawFlag(c, code, w, h){
+  const F = FLAGS[code]; c.save(); c.scale(w / 30, h / 20);
+  c.beginPath(); c.rect(0, 0, 30, 20); c.clip();
+  if (F.st){
+    const horiz = F.st[0] === 'h', cols = F.st[1], wt = F.st[2] || cols.map(() => 1), tot = wt.reduce((a, b) => a + b, 0);
+    let pos = 0;
+    cols.forEach((col, i) => {
+      const len = (horiz ? 20 : 30) * wt[i] / tot; c.fillStyle = col;
+      horiz ? c.fillRect(0, pos, 30, len + .05) : c.fillRect(pos, 0, len + .05, 20); pos += len;
+    });
+  }
+  (F.ov || []).forEach(o => {
+    const k = o[0];
+    if (k === 'r'){ c.fillStyle = o[5]; c.fillRect(o[1], o[2], o[3], o[4]); }
+    else if (k === 'c'){ c.beginPath(); c.arc(o[1], o[2], o[3], 0, 7); c.fillStyle = o[4]; c.fill(); }
+    else if (k === 'ring'){ c.beginPath(); c.arc(o[1], o[2], o[3], 0, 7); c.lineWidth = o[4]; c.strokeStyle = o[5]; c.stroke(); }
+    else if (k === 'p'){ c.beginPath(); for (let i = 0; i < o[1].length; i += 2) c.lineTo(o[1][i], o[1][i + 1]); c.closePath(); c.fillStyle = o[2]; c.fill(); }
+    else if (k === 'l'){ c.beginPath(); c.moveTo(o[1], o[2]); c.lineTo(o[3], o[4]); c.lineWidth = o[5]; c.strokeStyle = o[6]; c.stroke(); }
+    else if (k === 's'){ starPath(c, o[1], o[2], o[3]); c.fillStyle = o[4]; c.fill(); }
+    else if (k === 'sl'){ starPath(c, o[1], o[2], o[3]); c.lineWidth = o[4]; c.strokeStyle = o[5]; c.lineJoin = 'round'; c.stroke(); }
+  });
+  c.restore();
+}
+const flagCache = {};
+function flagCanvas(code){
+  if (!flagCache[code]){
+    const cn = document.createElement('canvas'); cn.width = 120; cn.height = 80; drawFlag(cn.getContext('2d'), code, 120, 80);
+    flagCache[code] = { cv: cn, url: null };
+  }
+  return flagCache[code];
+}
+function flagURL(code){ const f = flagCanvas(code); return f.url || (f.url = f.cv.toDataURL('image/png')); }
+
+/* ---------------------------- Countries ---------------------------- */
+const COUNTRIES = [
+['IN','India'],['ID','Indonesia'],['PK','Pakistan'],['EG','Egypt'],['SA','Saudi Arabia'],['AE','UAE'],['MA','Morocco'],['IQ','Iraq'],
+['TR','Turkey'],['BD','Bangladesh'],['BR','Brazil'],['MX','Mexico'],['PE','Peru'],['CO','Colombia'],['AR','Argentina'],['ES','Spain'],
+['US','USA'],['GB','UK'],['CA','Canada'],['FR','France'],['DE','Germany'],['IT','Italy'],['RU','Russia'],['UA','Ukraine'],
+['PL','Poland'],['NG','Nigeria'],['PH','Philippines'],['JP','Japan']
+].map(a => ({ code:a[0], en:a[1] }));
+const byCode = code => COUNTRIES.find(c => c.code === code) || COUNTRIES[3];
+let dn = null;
+function countryName(c){
+  if (lang === 'en') return c.en;
+  try {
+    if (!dn || dn.l !== lang) dn = { l: lang, o: new Intl.DisplayNames([lang], { type:'region' }) };
+    const n = dn.o.of(c.code);
+    if (n && n !== c.code) return n;
+  } catch (e) {}
+  return c.en;
+}
+
+/* ---------------------------- Strings ----------------------------
+   Language set follows the biggest ludo audiences: India, Indonesia, Pakistan, Egypt / Arab world, Latin America. */
+const STR = {
+en:{ dir:'ltr', name:'English', title:'Flag Wars', play:'Play', level:'Level', levels:'Levels', yourCountry:'Your country', change:'Change',
+  pick:'Pick your country', search:'Search for a country...', noCountry:'No country matches that name',
+  wins:'Wins', games:'Games', points:'Points', easy:'Easy', medium:'Medium', hard:'Hard',
+  tokens:n=>`${n} tokens`, heroSub:l=>`Level ${l} - ludo against 3 countries`,
+  yourTurn:'Your turn! Tap the dice', tapToken:'Tap the token you want to move', botTurn:n=>`${n} is playing...`,
+  rolled:(n,v)=>`${n} rolled ${v}`, noMoves:'No move available', captured:'Token captured!', home:'Token home!',
+  sixAgain:'A 6! Roll again', threeSixes:'Three 6s in a row - turn lost', tapHint:'TAP',
+  win:'You won!', lose:'You lost', winnerIs:n=>`Winner: ${n}`, youWinNote:'Well done! The next level is unlocked.', youLoseNote:'Try again. Luck and tactics both matter.',
+  pts:n=>`+${n} points`, playAgain:'Play again', nextLevel:'Next level', menu:'Menu',
+  leave:'Leave the match?', leaveNote:'Your progress in this match will be lost.', stay:'Keep playing', leaveYes:'Leave',
+  locked:'Win the previous level first',
+  howTitle:'How to play',
+  how:['Roll the dice. You need a 6 to bring a token out of base.','Tokens run clockwise around the board, then up their colored lane to the center. You need an exact roll to finish.','Landing on an opponent sends it back to base, unless it is on a safe square (star or start square).','A 6, a capture or a token reaching the center gives another turn. Three 6s in a row lose the turn.','First to bring all tokens to the center wins. Every player plays for a country flag.'],
+  ad:'Watch ad, earn points', adNotReady:'Ad not available right now - try again soon', adDone:'+25 bonus points!',
+  share:'Share & invite friends', shareText:`Flag Wars - ludo where you play for your country's flag. Can you beat 3 countries? Play here:`, shareBonus:`+30 bonus points for sharing!`, inviteCopied:`Invite copied - paste it in a chat`, footer:'Made with love - Flag Wars',
+  otherGame:'Play Prism Pop', donateBtn:'Donate', donateTitle:'Support the game', donateNote:'Donating is completely optional. It is not connected to your points or to the ads, and nothing is given in return.',
+  walletLabel:'TON wallet', openWallet:'Open in wallet', copyAddr:'Copy address', close:'Close', addrCopied:'Address copied' },
+ar:{ dir:'rtl', name:'العربية', title:'حرب الأعلام', play:'العب', level:'المستوى', levels:'المستويات', yourCountry:'دولتك', change:'غيّر',
+  pick:'اختر دولتك', search:'ابحث عن دولة...', noCountry:'مفيش دولة بالاسم ده',
+  wins:'فوز', games:'مباريات', points:'نقاط', easy:'سهل', medium:'متوسط', hard:'صعب',
+  tokens:n=>`${n} أحجار`, heroSub:l=>`المستوى ${l} - لودو ضد 3 دول`,
+  yourTurn:'دورك! دوس على النرد', tapToken:'اختر الحجر اللي هتحركه', botTurn:n=>`دور ${n}...`,
+  rolled:(n,v)=>`${n} جاب ${v}`, noMoves:'مفيش حركة متاحة', captured:'تم طرد حجر!', home:'حجر وصل البيت!',
+  sixAgain:'6! دور تاني', threeSixes:'3 ستات ورا بعض - ضاع الدور', tapHint:'دوس',
+  win:'فزت!', lose:'خسرت', winnerIs:n=>`الفايز: ${n}`, youWinNote:'مبروك! فتحت المستوى اللي بعده.', youLoseNote:'جرب تاني، الحظ والتكتيك بيفرقوا.',
+  pts:n=>`+${n} نقطة`, playAgain:'العب تاني', nextLevel:'المستوى اللي بعده', menu:'القائمة',
+  leave:'تخرج من المباراة؟', leaveNote:'التقدم في المباراة دي هيضيع.', stay:'كمّل اللعب', leaveYes:'اخرج',
+  locked:'اكسب المستوى اللي قبله الأول',
+  howTitle:'طريقة اللعب',
+  how:['ارمِ النرد. تحتاج 6 عشان تطلع حجر من البيت.','الحجر بيلف اللوحة مع عقارب الساعة ويدخل الممر الملون ثم الوسط. لازم رقم مضبوط عشان تدخل.','لو وقفت على حجر خصم يتطرد ويرجع بيته، إلا لو كان على مربع آمن (نجمة أو مربع البداية).','6 أو طرد حجر أو وصول حجر للوسط = دور إضافي. 3 ستات ورا بعض تضيّع الدور.','أول واحد يوصّل كل أحجاره للوسط يفوز. كل لاعب بيلعب بعلم دولة.'],
+  ad:'شوف إعلان واكسب نقاط', adNotReady:'الإعلان مش متاح دلوقتي - جرب كمان شوية', adDone:'+25 نقطة مكافأة!',
+  share:'شارك وادعُ صحابك', shareText:`حرب الأعلام - لودو بعلم بلدك. تقدر تغلب 3 دول؟ العب هنا:`, shareBonus:`+30 نقطة مكافأة على المشاركة!`, inviteCopied:`تم نسخ الدعوة - الصقها في أي محادثة`, footer:'صنع بحب - Flag Wars',
+  otherGame:'العب Prism Pop', donateBtn:'تبرع', donateTitle:'دعم اللعبة', donateNote:'التبرع اختياري تمامًا، ومش مرتبط بنقاطك ولا بالإعلانات. مفيش أي حاجة بترجعلك في المقابل.',
+  walletLabel:'محفظة TON', openWallet:'افتح المحفظة', copyAddr:'انسخ العنوان', close:'إغلاق', addrCopied:'تم نسخ العنوان' },
+hi:{ dir:'ltr', name:'हिन्दी', title:'फ्लैग वॉर्स', play:'खेलें', level:'लेवल', levels:'लेवल', yourCountry:'आपका देश', change:'बदलें',
+  pick:'अपना देश चुनें', search:'देश खोजें...', noCountry:'कोई देश नहीं मिला',
+  wins:'जीत', games:'गेम', points:'अंक', easy:'आसान', medium:'मध्यम', hard:'कठिन',
+  tokens:n=>`${n} गोटियाँ`, heroSub:l=>`लेवल ${l} - 3 देशों के खिलाफ लूडो`,
+  yourTurn:'आपकी बारी! पासा दबाएँ', tapToken:'चलने के लिए गोटी चुनें', botTurn:n=>`${n} खेल रहा है...`,
+  rolled:(n,v)=>`${n}: ${v} आया`, noMoves:'कोई चाल नहीं', captured:'गोटी कट गई!', home:'गोटी घर पहुँची!',
+  sixAgain:'6! फिर से पासा फेंकें', threeSixes:'लगातार तीन 6 - बारी गई', tapHint:'दबाएँ',
+  win:'आप जीत गए!', lose:'आप हार गए', winnerIs:n=>`विजेता: ${n}`, youWinNote:'शाबाश! अगला लेवल खुल गया।', youLoseNote:'फिर कोशिश करें। किस्मत और रणनीति दोनों मायने रखती हैं।',
+  pts:n=>`+${n} अंक`, playAgain:'फिर खेलें', nextLevel:'अगला लेवल', menu:'मेन्यू',
+  leave:'मैच छोड़ें?', leaveNote:'इस मैच की प्रगति खो जाएगी।', stay:'खेलते रहें', leaveYes:'छोड़ें',
+  locked:'पहले पिछला लेवल जीतें',
+  howTitle:'कैसे खेलें',
+  how:['पासा फेंकें। गोटी को घर से निकालने के लिए 6 चाहिए।','गोटियाँ बोर्ड पर घड़ी की दिशा में चलती हैं, फिर अपनी रंगीन लेन से केंद्र में जाती हैं। केंद्र में पहुँचने के लिए सही अंक चाहिए।','अगर आप विरोधी की गोटी पर पहुँचते हैं तो वह घर लौट जाती है, सुरक्षित खाने (तारा या शुरुआती खाना) को छोड़कर।','6, गोटी काटना या गोटी का केंद्र पहुँचना एक और बारी देता है। लगातार तीन 6 पर बारी चली जाती है।','जो सबसे पहले अपनी सारी गोटियाँ केंद्र में पहुँचाए वह जीतता है। हर खिलाड़ी एक देश के झंडे से खेलता है।'],
+  ad:'विज्ञापन देखें, अंक पाएँ', adNotReady:'विज्ञापन अभी उपलब्ध नहीं है - बाद में कोशिश करें', adDone:'+25 बोनस अंक!',
+  share:'शेयर करें और दोस्तों को बुलाएँ', shareText:`Flag Wars - अपने देश के झंडे के साथ लूडो। क्या आप 3 देशों को हरा सकते हैं? यहाँ खेलें:`, shareBonus:`शेयर करने पर +30 बोनस अंक!`, inviteCopied:`न्योता कॉपी हो गया - किसी चैट में पेस्ट करें`, footer:'प्यार से बनाया - Flag Wars',
+  otherGame:'Prism Pop खेलें', donateBtn:'दान करें', donateTitle:'गेम को सपोर्ट करें', donateNote:'दान पूरी तरह वैकल्पिक है। इसका आपके अंकों या विज्ञापनों से कोई संबंध नहीं है, और बदले में कुछ नहीं मिलता।',
+  walletLabel:'TON वॉलेट', openWallet:'वॉलेट में खोलें', copyAddr:'पता कॉपी करें', close:'बंद करें', addrCopied:'पता कॉपी हो गया' },
+id:{ dir:'ltr', name:'Indonesia', title:'Perang Bendera', play:'Main', level:'Level', levels:'Level', yourCountry:'Negaramu', change:'Ganti',
+  pick:'Pilih negaramu', search:'Cari negara...', noCountry:'Negara tidak ditemukan',
+  wins:'Menang', games:'Game', points:'Poin', easy:'Mudah', medium:'Sedang', hard:'Sulit',
+  tokens:n=>`${n} bidak`, heroSub:l=>`Level ${l} - ludo lawan 3 negara`,
+  yourTurn:'Giliranmu! Ketuk dadu', tapToken:'Ketuk bidak yang mau dijalankan', botTurn:n=>`${n} sedang bermain...`,
+  rolled:(n,v)=>`${n} dapat ${v}`, noMoves:'Tidak ada langkah', captured:'Bidak tertangkap!', home:'Bidak sampai rumah!',
+  sixAgain:'Angka 6! Lempar lagi', threeSixes:'Tiga angka 6 berturut-turut - giliran hangus', tapHint:'KETUK',
+  win:'Kamu menang!', lose:'Kamu kalah', winnerIs:n=>`Pemenang: ${n}`, youWinNote:'Bagus! Level berikutnya terbuka.', youLoseNote:'Coba lagi. Keberuntungan dan taktik sama penting.',
+  pts:n=>`+${n} poin`, playAgain:'Main lagi', nextLevel:'Level berikutnya', menu:'Menu',
+  leave:'Keluar dari pertandingan?', leaveNote:'Progres pertandingan ini akan hilang.', stay:'Lanjut main', leaveYes:'Keluar',
+  locked:'Menangkan level sebelumnya dulu',
+  howTitle:'Cara bermain',
+  how:['Lempar dadu. Kamu butuh angka 6 untuk mengeluarkan bidak dari kandang.','Bidak berjalan searah jarum jam, lalu masuk jalur warnanya ke tengah. Butuh angka pas untuk masuk.','Jika mendarat di bidak lawan, bidak itu kembali ke kandang, kecuali di kotak aman (bintang atau kotak awal).','Angka 6, menangkap bidak, atau bidak sampai tengah memberi giliran tambahan. Tiga angka 6 berturut-turut hangus.','Siapa pertama membawa semua bidak ke tengah menang. Setiap pemain membawa bendera negara.'],
+  ad:'Tonton iklan, dapat poin', adNotReady:'Iklan belum tersedia - coba lagi nanti', adDone:'+25 poin bonus!',
+  share:'Bagikan dan undang teman', shareText:`Flag Wars - ludo dengan bendera negaramu. Berani kalahkan 3 negara? Main di sini:`, shareBonus:`+30 poin bonus karena berbagi!`, inviteCopied:`Undangan disalin - tempel di obrolan`, footer:'Dibuat dengan cinta - Flag Wars',
+  otherGame:'Main Prism Pop', donateBtn:'Donasi', donateTitle:'Dukung gamenya', donateNote:'Donasi sepenuhnya opsional. Tidak ada hubungannya dengan poin atau iklan, dan tidak ada imbalan apa pun.',
+  walletLabel:'Wallet TON', openWallet:'Buka di wallet', copyAddr:'Salin alamat', close:'Tutup', addrCopied:'Alamat disalin' },
+ur:{ dir:'rtl', name:'اردو', title:'فلیگ وارز', play:'کھیلیں', level:'لیول', levels:'لیولز', yourCountry:'آپ کا ملک', change:'تبدیل',
+  pick:'اپنا ملک منتخب کریں', search:'ملک تلاش کریں...', noCountry:'کوئی ملک نہیں ملا',
+  wins:'جیت', games:'گیمز', points:'پوائنٹس', easy:'آسان', medium:'درمیانہ', hard:'مشکل',
+  tokens:n=>`${n} گوٹیاں`, heroSub:l=>`لیول ${l} - 3 ممالک کے خلاف لوڈو`,
+  yourTurn:'آپ کی باری! ڈائس دبائیں', tapToken:'چلانے کے لیے گوٹی چنیں', botTurn:n=>`${n} کھیل رہا ہے...`,
+  rolled:(n,v)=>`${n}: ${v} آیا`, noMoves:'کوئی چال نہیں', captured:'گوٹی پٹ گئی!', home:'گوٹی گھر پہنچ گئی!',
+  sixAgain:'6! دوبارہ پھینکیں', threeSixes:'لگاتار تین 6 - باری ختم', tapHint:'دبائیں',
+  win:'آپ جیت گئے!', lose:'آپ ہار گئے', winnerIs:n=>`جیتنے والا: ${n}`, youWinNote:'شاباش! اگلا لیول کھل گیا۔', youLoseNote:'دوبارہ کوشش کریں۔ قسمت اور حکمت عملی دونوں اہم ہیں۔',
+  pts:n=>`+${n} پوائنٹس`, playAgain:'دوبارہ کھیلیں', nextLevel:'اگلا لیول', menu:'مینو',
+  leave:'میچ چھوڑیں؟', leaveNote:'اس میچ کی پیش رفت ضائع ہو جائے گی۔', stay:'کھیلتے رہیں', leaveYes:'چھوڑیں',
+  locked:'پہلے پچھلا لیول جیتیں',
+  howTitle:'کیسے کھیلیں',
+  how:['ڈائس پھینکیں۔ گوٹی کو گھر سے نکالنے کے لیے 6 چاہیے۔','گوٹیاں بورڈ پر گھڑی کی سمت میں چلتی ہیں، پھر اپنی رنگین لین سے مرکز میں جاتی ہیں۔ مرکز میں پہنچنے کے لیے درست عدد چاہیے۔','اگر آپ مخالف کی گوٹی پر پہنچیں تو وہ گھر لوٹ جاتی ہے، سوائے محفوظ خانوں (ستارہ یا ابتدائی خانہ) کے۔','6، گوٹی پیٹنا یا گوٹی کا مرکز پہنچنا ایک اور باری دیتا ہے۔ لگاتار تین 6 پر باری ختم ہو جاتی ہے۔','جو سب سے پہلے اپنی تمام گوٹیاں مرکز پہنچائے وہ جیتتا ہے۔ ہر کھلاڑی ایک ملک کے جھنڈے سے کھیلتا ہے۔'],
+  ad:'اشتہار دیکھیں، پوائنٹس پائیں', adNotReady:'اشتہار ابھی دستیاب نہیں - بعد میں کوشش کریں', adDone:'+25 بونس پوائنٹس!',
+  share:'شیئر کریں اور دوستوں کو بلائیں', shareText:`Flag Wars - اپنے ملک کے جھنڈے کے ساتھ لوڈو۔ کیا آپ 3 ممالک کو ہرا سکتے ہیں؟ یہاں کھیلیں:`, shareBonus:`شیئر کرنے پر +30 بونس پوائنٹس!`, inviteCopied:`دعوت کاپی ہو گئی - کسی چیٹ میں پیسٹ کریں`, footer:'محبت سے بنایا - Flag Wars',
+  otherGame:'Prism Pop کھیلیں', donateBtn:'عطیہ', donateTitle:'گیم کی مدد کریں', donateNote:'عطیہ مکمل طور پر اختیاری ہے۔ اس کا آپ کے پوائنٹس یا اشتہارات سے کوئی تعلق نہیں، اور بدلے میں کچھ نہیں ملتا۔',
+  walletLabel:'TON والیٹ', openWallet:'والیٹ میں کھولیں', copyAddr:'ایڈریس کاپی کریں', close:'بند کریں', addrCopied:'ایڈریس کاپی ہو گیا' },
+es:{ dir:'ltr', name:'Español', title:'Guerra de Banderas', play:'Jugar', level:'Nivel', levels:'Niveles', yourCountry:'Tu país', change:'Cambiar',
+  pick:'Elige tu país', search:'Busca un país...', noCountry:'Ningún país coincide',
+  wins:'Victorias', games:'Partidas', points:'Puntos', easy:'Fácil', medium:'Medio', hard:'Difícil',
+  tokens:n=>`${n} fichas`, heroSub:l=>`Nivel ${l} - ludo contra 3 países`,
+  yourTurn:'¡Tu turno! Toca el dado', tapToken:'Toca la ficha que quieres mover', botTurn:n=>`${n} está jugando...`,
+  rolled:(n,v)=>`${n} sacó ${v}`, noMoves:'Sin movimientos posibles', captured:'¡Ficha capturada!', home:'¡Ficha en casa!',
+  sixAgain:'¡Un 6! Tira otra vez', threeSixes:'Tres 6 seguidos - turno perdido', tapHint:'TOCA',
+  win:'¡Ganaste!', lose:'Perdiste', winnerIs:n=>`Ganador: ${n}`, youWinNote:'¡Bien hecho! Nivel siguiente desbloqueado.', youLoseNote:'Inténtalo de nuevo. Importan la suerte y la táctica.',
+  pts:n=>`+${n} puntos`, playAgain:'Jugar otra vez', nextLevel:'Siguiente nivel', menu:'Menú',
+  leave:'¿Salir de la partida?', leaveNote:'Perderás el progreso de esta partida.', stay:'Seguir jugando', leaveYes:'Salir',
+  locked:'Gana primero el nivel anterior',
+  howTitle:'Cómo jugar',
+  how:['Tira el dado. Necesitas un 6 para sacar una ficha de la base.','Las fichas giran en sentido horario y suben por su carril de color hasta el centro. Para entrar necesitas el número exacto.','Si caes sobre un rival, vuelve a su base, salvo en casillas seguras (estrella o salida).','Un 6, una captura o una ficha en el centro dan otro turno. Tres 6 seguidos pierden el turno.','Gana quien lleve primero todas sus fichas al centro. Cada jugador juega con una bandera.'],
+  ad:'Mira un anuncio y gana puntos', adNotReady:'Anuncio no disponible ahora - prueba más tarde', adDone:'¡+25 puntos extra!',
+  share:'Comparte e invita a tus amigos', shareText:`Flag Wars - ludo con la bandera de tu país. ¿Puedes ganar a 3 países? Juega aquí:`, shareBonus:`¡+30 puntos extra por compartir!`, inviteCopied:`Invitación copiada - pégala en un chat`, footer:'Hecho con cariño - Flag Wars',
+  otherGame:'Jugar Prism Pop', donateBtn:'Donar', donateTitle:'Apoyar el juego', donateNote:'Donar es totalmente opcional. No tiene relación con tus puntos ni con los anuncios, y no se recibe nada a cambio.',
+  walletLabel:'Cartera TON', openWallet:'Abrir en la cartera', copyAddr:'Copiar dirección', close:'Cerrar', addrCopied:'Dirección copiada' }
+};
+const LANG_ORDER = ['en','ar','hi','id','ur','es'];
+$('langSel').innerHTML = LANG_ORDER.map(k => '<option value="' + k + '">' + STR[k].name + '</option>').join('');
+
+/* ---------------------------- Save data ---------------------------- */
+const KEY = 'flagwars_ludo_v2';
+let S = { lang:'en', country:'EG', unlocked:1, stars:{}, wins:0, games:0, points:0, sound:true, sel:1 };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+let lang = STR[S.lang] ? S.lang : 'en';
+if (!COUNTRIES.some(c => c.code === S.country)) S.country = 'EG';
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const T = () => STR[lang];
+
+/* ---------------------------- Levels ---------------------------- */
+const LEVELS = [
+  { bots:['easy','easy','easy'],     tokens:2 },
+  { bots:['easy','easy','medium'],   tokens:2 },
+  { bots:['easy','medium','medium'], tokens:3 },
+  { bots:['medium','medium','hard'], tokens:3 },
+  { bots:['medium','hard','hard'],   tokens:4 },
+  { bots:['hard','hard','hard'],     tokens:4 }
+];
+const topDiff = lv => LEVELS[lv - 1].bots.includes('hard') ? 'hard' : LEVELS[lv - 1].bots.includes('medium') ? 'medium' : 'easy';
+
+/* ---------------------------- Board model ----------------------------
+   15x15 grid. Ring of 52 cells (clockwise). Seats: 0 red (top-left), 1 green (top-right), 2 yellow (bottom-right), 3 blue (bottom-left, the player).
+   Token progress p: 0 base | 1..51 ring (cell START[seat]+p-1) | 52..56 home lane | 57 finished. */
+const RING = [];
+(function(){
+  const add = (c, r) => RING.push([c, r]);
+  for (let c = 1; c <= 5; c++) add(c, 6);
+  for (let r = 5; r >= 0; r--) add(6, r);
+  add(7, 0); add(8, 0);
+  for (let r = 1; r <= 5; r++) add(8, r);
+  for (let c = 9; c <= 14; c++) add(c, 6);
+  add(14, 7); add(14, 8);
+  for (let c = 13; c >= 9; c--) add(c, 8);
+  for (let r = 9; r <= 14; r++) add(8, r);
+  add(7, 14); add(6, 14);
+  for (let r = 13; r >= 9; r--) add(6, r);
+  for (let c = 5; c >= 0; c--) add(c, 8);
+  add(0, 7); add(0, 6);
+})();
+const START = [0, 13, 26, 39];
+const SAFE = new Set([0, 13, 26, 39, 8, 21, 34, 47]);
+const LANE = [
+  [[1,7],[2,7],[3,7],[4,7],[5,7]],
+  [[7,1],[7,2],[7,3],[7,4],[7,5]],
+  [[13,7],[12,7],[11,7],[10,7],[9,7]],
+  [[7,13],[7,12],[7,11],[7,10],[7,9]]
+];
+const YARD = [[0,0],[9,0],[9,9],[0,9]];
+const SLOTS = [[2,2],[4,2],[2,4],[4,4]];
+const COLORS = ['#ef4444','#22c55e','#facc15','#3b82f6'];
+const DARK   = ['#a61b1b','#117a38','#a16207','#1d4ed8'];
+const LIGHT  = ['#fee2e2','#dcfce7','#fef9c3','#dbeafe'];
+const HOME_C = [[6.5,7.5],[7.5,6.5],[8.5,7.5],[7.5,8.5]];
+const HOME_AX = [[0,1],[1,0],[0,1],[1,0]];
+
+const ringIdx = (seat, p) => (p >= 1 && p <= 51) ? (START[seat] + p - 1) % 52 : null;
+function cellPos(seat, p, k, n){          /* centre of a token's spot, in cell units */
+  if (p === 0) return [YARD[seat][0] + SLOTS[k][0], YARD[seat][1] + SLOTS[k][1]];
+  if (p <= 51){ const rc = RING[ringIdx(seat, p)]; return [rc[0] + .5, rc[1] + .5]; }
+  if (p <= 56){ const lc = LANE[seat][p - 52]; return [lc[0] + .5, lc[1] + .5]; }
+  const o = (k - (n - 1) / 2) * .34;
+  return [HOME_C[seat][0] + HOME_AX[seat][0] * o, HOME_C[seat][1] + HOME_AX[seat][1] * o];
+}
+
+/* ---------------------------- Rules engine ---------------------------- */
+let G = null;
+function newGame(level){
+  const cfg = LEVELS[level - 1];
+  const me = byCode(S.country);
+  const pool = COUNTRIES.filter(c => c.code !== me.code).sort(() => Math.random() - .5);
+  const diffs = [...cfg.bots], n = cfg.tokens;
+  const seats = [0, 1, 2, 3].map(s => s === 3 ? { human:true, country:me, diff:null } : { human:false, country:pool.pop(), diff:diffs.shift() });
+  const toks = seats.map((st, s) => Array.from({ length:n }, (_, k) => { const [x, y] = cellPos(s, 0, k, n); return { p:0, x, y, z:0 }; }));
+  return { id:Date.now() + Math.random(), level, n, seats, toks, turn:3, over:false, lost:0, caps:0,
+           movable:[], waitTok:null, waitDice:null };
+}
+function legalMoves(g, seat, roll){
+  const out = [];
+  g.toks[seat].forEach((t, k) => {
+    if (t.p === 0){ if (roll === 6) out.push({ k, from:0, to:1 }); }
+    else if (t.p + roll <= 57) out.push({ k, from:t.p, to:t.p + roll });
+  });
+  return out;
+}
+function victimsAt(g, seat, idx){
+  const v = [];
+  if (idx === null || SAFE.has(idx)) return v;
+  g.toks.forEach((arr, s) => { if (s !== seat) arr.forEach((t, k) => { if (ringIdx(s, t.p) === idx) v.push({ s, k, t }); }); });
+  return v;
+}
+function danger(g, seat, idx){
+  if (idx === null || SAFE.has(idx)) return 0;
+  let d = 0;
+  g.toks.forEach((arr, s) => { if (s !== seat) arr.forEach(t => {
+    const y = ringIdx(s, t.p); if (y === null) return;
+    const dist = (idx - y + 52) % 52;
+    if (dist >= 1 && dist <= 6 && t.p + dist <= 51) d++;
+  }); });
+  return Math.min(d, 2);
+}
+
+/* ---------------------------- AI ---------------------------- */
+function scoreMove(g, seat, m, hard){
+  let s = 0;
+  const np = m.to, idx = ringIdx(seat, np);
+  if (np === 57) s += 100; else if (np >= 52) s += 30 + np;
+  if (m.from === 0) s += 45;
+  if (idx !== null){
+    const vs = victimsAt(g, seat, idx);
+    if (vs.length) s += 60 + (hard ? vs.reduce((a, v) => a + v.t.p, 0) * .8 : 0);
+    if (SAFE.has(idx)) s += 20; else s -= danger(g, seat, idx) * (hard ? 45 : 30);
+  }
+  s += np * .3;
+  if (hard && m.from >= 1 && m.from <= 51){
+    const cur = ringIdx(seat, m.from);
+    if (!SAFE.has(cur)){ const dg = danger(g, seat, cur); if (dg > 0) s += 28 * dg; }
+    else if (np < 52 && !SAFE.has(idx)) s -= 10;
+  }
+  return s + Math.random() * (hard ? 3 : 14);
+}
+function aiPick(g, seat, moves){
+  const diff = g.seats[seat].diff;
+  if (diff === 'easy'){
+    const out = moves.filter(m => m.from === 0);
+    if (out.length && Math.random() < .5) return out[0];
+    return moves[Math.floor(Math.random() * moves.length)];
+  }
+  let best = null, bs = -1e9;
+  moves.forEach(m => { const sc = scoreMove(g, seat, m, diff === 'hard'); if (sc > bs){ bs = sc; best = m; } });
+  return best;
+}
+
+/* ---------------------------- Audio ---------------------------- */
+let ac = null;
+let adMuted = false;                       /* true while an ad is on screen: background audio is forbidden */
+function beep(freq, dur, type, vol, delay){
+  if (!S.sound || adMuted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const t0 = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || .07, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + dur + .02);
+  } catch (e) {}
+}
+const sfx = {
+  hop(){ beep(520, .07, 'triangle', .06); },
+  roll(){ beep(300, .05, 'square', .03); },
+  cap(){ beep(220, .14, 'sawtooth', .07); beep(150, .2, 'sawtooth', .07, .1); },
+  home(){ beep(660, .12, 'sine', .08); beep(880, .18, 'sine', .08, .1); },
+  win(){ [523, 659, 784, 1046].forEach((f, i) => beep(f, .2, 'triangle', .09, i * .14)); },
+  lose(){ [330, 262, 196].forEach((f, i) => beep(f, .25, 'sine', .08, i * .17)); }
+};
+
+/* ---------------------------- Board rendering ---------------------------- */
+const cv = $('cv'), ctx = cv.getContext('2d');
+let U = 20, boardImg = null, pulse = 0;
+
+function rr(c, x, y, w, h, r){
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function buildBoard(){
+  const size = cv.width, u = size / 15;
+  boardImg = document.createElement('canvas'); boardImg.width = boardImg.height = size;
+  const c = boardImg.getContext('2d');
+  /* base: soft light panel with subtle vignette */
+  const bg = c.createLinearGradient(0, 0, size, size); bg.addColorStop(0, '#eef3fb'); bg.addColorStop(1, '#cfd9ea');
+  c.fillStyle = bg; c.fillRect(0, 0, size, size);
+  /* yards */
+  for (let s = 0; s < 4; s++){
+    const [yx, yy] = YARD[s], x = yx * u, y = yy * u;
+    const gr = c.createLinearGradient(x, y, x + 6 * u, y + 6 * u); gr.addColorStop(0, COLORS[s]); gr.addColorStop(1, DARK[s]);
+    c.fillStyle = gr; c.fillRect(x, y, 6 * u, 6 * u);
+    c.fillStyle = 'rgba(0,0,0,.18)'; rr(c, x + .85 * u, y + .95 * u, 4.3 * u, 4.3 * u, .7 * u); c.fill();
+    const inner = c.createLinearGradient(x, y, x, y + 6 * u); inner.addColorStop(0, '#ffffff'); inner.addColorStop(1, LIGHT[s]);
+    c.fillStyle = inner; rr(c, x + .85 * u, y + .85 * u, 4.3 * u, 4.3 * u, .7 * u); c.fill();
+    SLOTS.forEach(sl => {
+      const cx = (yx + sl[0]) * u, cy = (yy + sl[1]) * u;
+      c.beginPath(); c.arc(cx, cy, .55 * u, 0, 7); c.fillStyle = 'rgba(0,0,0,.14)'; c.fill();
+      c.beginPath(); c.arc(cx, cy + .03 * u, .5 * u, 0, 7); c.fillStyle = COLORS[s]; c.globalAlpha = .22; c.fill(); c.globalAlpha = 1;
+      c.lineWidth = .07 * u; c.strokeStyle = COLORS[s]; c.stroke();
+    });
+  }
+  /* path cells as soft tiles */
+  const tile = (cx, cy, fill, edge) => {
+    const x = cx * u + .04 * u, y = cy * u + .04 * u, w = u - .08 * u;
+    c.fillStyle = 'rgba(15,23,42,.22)'; rr(c, x, y + .07 * u, w, w, .16 * u); c.fill();
+    const g2 = c.createLinearGradient(x, y, x, y + w); g2.addColorStop(0, fill); g2.addColorStop(1, edge || fill);
+    c.fillStyle = g2; rr(c, x, y, w, w, .16 * u); c.fill();
+    c.lineWidth = Math.max(1, u * .03); c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke();
+  };
+  RING.forEach(rc => tile(rc[0], rc[1], '#ffffff', '#e9eef7'));
+  for (let s = 0; s < 4; s++){
+    LANE[s].forEach(lc => tile(lc[0], lc[1], COLORS[s], DARK[s]));
+    const st = RING[START[s]]; tile(st[0], st[1], COLORS[s], DARK[s]);
+  }
+  SAFE.forEach(i => {
+    const rc = RING[i], cx = (rc[0] + .5) * u, cy = (rc[1] + .5) * u, own = START.includes(i);
+    starPath(c, cx, cy + .02 * u, own ? .3 * u : .34 * u); c.fillStyle = own ? 'rgba(255,255,255,.92)' : '#9fb0cc'; c.fill();
+  });
+  /* direction arrows on start cells */
+  /* centre pinwheel */
+  const tri = (pts, s) => {
+    c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0] * u, p[1] * u) : c.moveTo(p[0] * u, p[1] * u)); c.closePath();
+    const g2 = c.createLinearGradient(pts[0][0] * u, pts[0][1] * u, 7.5 * u, 7.5 * u); g2.addColorStop(0, COLORS[s]); g2.addColorStop(1, DARK[s]);
+    c.fillStyle = g2; c.fill(); c.lineWidth = u * .05; c.strokeStyle = '#fff'; c.lineJoin = 'round'; c.stroke();
+  };
+  tri([[6,6],[6,9],[7.5,7.5]], 0); tri([[6,6],[9,6],[7.5,7.5]], 1); tri([[9,6],[9,9],[7.5,7.5]], 2); tri([[6,9],[9,9],[7.5,7.5]], 3);
+  c.beginPath(); c.arc(7.5 * u, 7.5 * u, .32 * u, 0, 7); c.fillStyle = '#fff'; c.fill();
+  /* board frame */
+  c.lineWidth = u * .12; c.strokeStyle = 'rgba(15,23,42,.35)'; c.strokeRect(0, 0, size, size);
+}
+function resize(){
+  const g = $('game'), z = $('zone'), gh = [...g.children].filter(e => e !== z).reduce((a, e) => a + e.offsetHeight, 0);
+  const cardsH = [...z.querySelectorAll('.cards')].reduce((a, e) => a + e.offsetHeight, 0);
+  const free = g.clientHeight - 14 - gh - cardsH - 16 - 10 * 3;
+  const size = Math.max(150, Math.floor(Math.min(z.clientWidth, free)));
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  cv.style.width = cv.style.height = size + 'px';
+  cv.width = cv.height = Math.round(size * dpr);
+  U = cv.width / 15; buildBoard();
+}
+function drawToken(seat, k, t, group, mov){
+  const sc = group > 1 && t.p !== 57 ? .82 : 1;
+  let x = t.x * U, y = t.y * U - t.z * U;
+  if (group > 1 && t.p !== 57){ const a = k * 2.2 + seat; x += Math.cos(a) * .17 * U; y += Math.sin(a) * .17 * U; }
+  const r = .42 * U * sc, th = .1 * U * sc;
+  ctx.save();
+  /* ground shadow */
+  ctx.beginPath(); ctx.ellipse(t.x * U, t.y * U + .2 * U, r * (1 - t.z * .25), r * .42, 0, 0, 7);
+  ctx.fillStyle = 'rgba(15,23,42,' + (.32 - t.z * .1) + ')'; ctx.fill();
+  if (mov){
+    const k2 = .5 + .5 * Math.sin(pulse * 6);
+    ctx.beginPath(); ctx.arc(x, y, r * (1.32 + .16 * k2), 0, 7); ctx.fillStyle = 'rgba(251,191,36,' + (.2 + .28 * k2) + ')'; ctx.fill();
+    ctx.lineWidth = U * .08; ctx.strokeStyle = '#fbbf24'; ctx.stroke();
+  }
+  /* thickness */
+  ctx.beginPath(); ctx.arc(x, y + th, r, 0, 7); ctx.fillStyle = DARK[seat]; ctx.fill();
+  /* top face */
+  const gr = ctx.createRadialGradient(x - r * .4, y - r * .45, r * .1, x, y, r * 1.05);
+  gr.addColorStop(0, '#ffffff'); gr.addColorStop(.3, COLORS[seat]); gr.addColorStop(1, DARK[seat]);
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = gr; ctx.fill();
+  ctx.lineWidth = U * .045; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
+  /* flag medallion */
+  const ri = r * .66;
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, ri, 0, 7); ctx.clip();
+  ctx.drawImage(flagCanvas(G.seats[seat].country.code).cv, x - ri * 1.5, y - ri, ri * 3, ri * 2); ctx.restore();
+  ctx.beginPath(); ctx.arc(x, y, ri, 0, 7); ctx.lineWidth = U * .05; ctx.strokeStyle = '#fff'; ctx.stroke();
+  /* gloss */
+  ctx.beginPath(); ctx.ellipse(x - r * .3, y - r * .5, r * .42, r * .2, -.5, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fill();
+  ctx.restore();
+}
+function frame(ts){
+  pulse = ts / 1000;
+  if (G && boardImg && $('game').classList.contains('on')){
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(boardImg, 0, 0);
+    if (G.movable.length){
+      G.movable.forEach(m => {
+        const [dx, dy] = cellPos(3, m.to, m.k, G.n);
+        ctx.beginPath(); ctx.arc(dx * U, dy * U, .2 * U * (1 + .2 * Math.sin(pulse * 6)), 0, 7);
+        ctx.fillStyle = 'rgba(251,191,36,.95)'; ctx.fill(); ctx.lineWidth = U * .04; ctx.strokeStyle = '#fff'; ctx.stroke();
+      });
+    }
+    const groups = {}, list = [];
+    G.toks.forEach((arr, s) => arr.forEach((t, k) => {
+      const key = Math.round(t.x * 4) + ',' + Math.round(t.y * 4); groups[key] = (groups[key] || 0) + 1;
+      list.push({ s, k, t, key });
+    }));
+    list.sort((a, b) => a.t.y - b.t.y || a.t.z - b.t.z);
+    list.forEach(o => drawToken(o.s, o.k, o.t, groups[o.key], o.s === 3 && G.movable.some(m => m.k === o.k)));
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+if (window.ResizeObserver) new ResizeObserver(() => { if ($('game').classList.contains('on')) resize(); }).observe($('game'));
+window.addEventListener('resize', () => { if ($('game').classList.contains('on')) resize(); });
+
+function canvasTap(e){
+  if (!G || !G.waitTok) return;
+  const rect = cv.getBoundingClientRect();
+  const ux = (e.clientX - rect.left) / rect.width * 15, uy = (e.clientY - rect.top) / rect.height * 15;
+  let best = null, bd = 1.15;
+  G.movable.forEach(m => { const t = G.toks[3][m.k], d = Math.hypot(t.x - ux, t.y - uy); if (d < bd){ bd = d; best = m; } });
+  if (best){ const f = G.waitTok; G.waitTok = null; f(best); }
+}
+cv.addEventListener('click', canvasTap);
+
+/* ---------------------------- Animation ---------------------------- */
+function tween(dur, fn){
+  return new Promise(res => {
+    let elapsed = 0, last = performance.now();
+    (function step(now){
+      if (!paused) elapsed += now - last;
+      last = now;
+      const k = Math.min(1, elapsed / dur); fn(k); k < 1 ? requestAnimationFrame(step) : res();
+    })(last);
+  });
+}
+async function hop(t, to, dur, h){
+  const x0 = t.x, y0 = t.y;
+  await tween(dur, k => { const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    t.x = x0 + (to[0] - x0) * e; t.y = y0 + (to[1] - y0) * e; t.z = Math.sin(k * Math.PI) * h; });
+  t.x = to[0]; t.y = to[1]; t.z = 0;
+}
+
+/* ---------------------------- UI helpers ---------------------------- */
+let toastTimer = 0;
+function toast(msg){
+  const t = $('toast'); t.dir = T().dir; t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2300);
+}
+let statusFn = () => '';
+const iso = n => '\u2068' + n + '\u2069';          /* keeps a country name from reordering the sentence */
+const cn = st => iso(countryName(st.country));
+function setStatus(arg){ statusFn = typeof arg === 'function' ? arg : () => arg; paintStatus(); }
+function paintStatus(){ const el = $('status'); el.dir = T().dir; el.textContent = statusFn(); }
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  if (id === 'game') requestAnimationFrame(resize);
+}
+function updatePause(){
+  paused = !!G && !G.over && (document.hidden || !!document.querySelector('#leaveModal.open, #howModal.open'));
+}
+const openModal = id => { $(id).classList.add('open'); updatePause(); };
+const closeModal = id => { $(id).classList.remove('open'); updatePause(); };
+document.addEventListener('visibilitychange', updatePause);
+const diffLabel = d => T()[d];
+
+function renderDice(v){
+  const pat = { 0:[], 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] }[v] || [];
+  $('dice').innerHTML = Array.from({ length:9 }, (_, i) => '<i class="' + (pat.includes(i) ? 'p' : '') + '"></i>').join('');
+}
+function renderCards(){
+  if (!G) return;
+  G.seats.forEach((st, s) => {
+    const el = $('pc' + s);
+    el.style.setProperty('--c', COLORS[s]);
+    el.classList.toggle('active', G.turn === s && !G.over);
+    el.innerHTML = '<img class="flg" alt=""><span class="nm"><b></b><i></i></span><span class="pips"></span>';
+    el.querySelector('img').src = flagURL(st.country.code);
+    el.querySelector('b').textContent = countryName(st.country);
+    el.querySelector('i').textContent = st.human ? T().yourCountry : diffLabel(st.diff);
+    el.querySelector('.pips').innerHTML = G.toks[s].map(t => '<u class="' + (t.p === 57 ? 'on' : '') + '"></u>').join('');
+  });
+}
+const diceColor = s => $('diceBtn').style.setProperty('--c', COLORS[s]);
+
+/* ---------------------------- Game flow ---------------------------- */
+function rollValue(){
+  const a = new Uint32Array(1);
+  try { crypto.getRandomValues(a); return a[0] % 6 + 1; } catch (e) { return Math.floor(Math.random() * 6) + 1; }
+}
+async function animateRoll(g, v, quick){
+  const b = $('diceBtn'); b.classList.add('rolling'); b.classList.remove('ready');
+  for (let i = 0, n = quick ? 3 : 5; i < n; i++){ renderDice(1 + Math.floor(Math.random() * 6)); sfx.roll(); await sleep(quick ? 55 : 65); if (G !== g) return; }
+  b.classList.remove('rolling'); renderDice(v); haptic('medium');
+}
+function waitDiceTap(g){
+  return new Promise(res => {
+    $('diceBtn').classList.add('ready'); $('tapHint').textContent = T().tapHint;
+    g.waitDice = () => { g.waitDice = null; $('tapHint').textContent = ''; res(); };
+  });
+}
+$('diceBtn').addEventListener('click', () => { if (G && G.waitDice) G.waitDice(); });
+
+async function applyMove(g, seat, m){
+  const hopMs = g.seats[seat].human ? 130 : 105;
+  const t = g.toks[seat][m.k], res = { captured:false, home:false };
+  const gone = () => G !== g;
+  for (let p = m.from + 1; p <= m.to; p++){
+    t.p = p;
+    await hop(t, cellPos(seat, p, m.k, g.n), p === 1 && m.from === 0 ? 220 : hopMs, .35); sfx.hop();
+    if (gone()) return res;
+  }
+  if (m.to === 57){
+    const fin = g.toks[seat].filter(x => x.p === 57);
+    fin.forEach((x, i) => { if (x !== t){ const to = cellPos(seat, 57, i, fin.length); x.x = to[0]; x.y = to[1]; } });
+    await hop(t, cellPos(seat, 57, fin.indexOf(t), fin.length), 160, .1);
+    res.home = true; sfx.home(); haptic('heavy');
+  }
+  const vs = victimsAt(g, seat, ringIdx(seat, m.to));
+  if (vs.length){
+    res.captured = true; sfx.cap(); haptic('heavy');
+    if (seat === 3) g.caps += vs.length;
+    await Promise.all(vs.map(v => { v.t.p = 0; if (v.s === 3) g.lost++; return hop(v.t, cellPos(v.s, 0, v.k, g.n), 480, 1.1); }));
+  }
+  return res;
+}
+
+async function runGame(g){
+  const live = () => G === g && !g.over;
+  while (live()){
+    const seat = g.turn, st = g.seats[seat];
+    let sixes = 0, again = true;
+    while (again && live()){
+      again = false;
+      renderCards(); diceColor(seat);
+      if (st.human){ setStatus(() => T().yourTurn); await waitDiceTap(g); }
+      else { setStatus(() => T().botTurn(cn(st))); await sleep(380); }
+      if (!live()) return;
+      const roll = rollValue(), stuck = legalMoves(g, seat, roll).length === 0;
+      await animateRoll(g, roll, stuck && !st.human);       /* a bot with no move rolls and passes quickly */
+      if (!live()) return;
+      setStatus(() => T().rolled(cn(st), roll));
+      sixes = roll === 6 ? sixes + 1 : 0;
+      await sleep(stuck && !st.human ? 180 : 260); if (!live()) return;
+      if (sixes === 3){ setStatus(() => T().threeSixes); toast(T().threeSixes); await sleep(900); break; }
+      const moves = legalMoves(g, seat, roll);
+      if (!moves.length){ setStatus(() => cn(st) + ': ' + T().noMoves); await sleep(st.human ? 800 : 450); break; }
+      let m;
+      if (st.human && moves.length > 1){
+        g.movable = moves; setStatus(() => T().tapToken);
+        m = await new Promise(res => { g.waitTok = res; });
+        if (!live()) return;
+        g.movable = [];
+      } else {
+        await sleep(st.human ? 250 : 170); if (!live()) return;
+        m = st.human ? moves[0] : aiPick(g, seat, moves);
+      }
+      const r = await applyMove(g, seat, m);
+      if (!live()) return;
+      renderCards();
+      if (g.toks[seat].every(t => t.p === 57)){ finish(g, seat); return; }
+      if (r.captured){ setStatus(() => cn(st) + ': ' + T().captured); toast(T().captured); }
+      else if (r.home){ setStatus(() => cn(st) + ': ' + T().home); }
+      if (roll === 6 || r.captured || r.home){
+        again = true; if (roll === 6 && !r.captured && !r.home) setStatus(() => T().sixAgain);
+        await sleep(380);
+      }
+    }
+    g.turn = (g.turn + 1) % 4;
+  }
+}
+
+let resWon = false;
+let resPtsFn = () => '';
+let resNoteFn = () => '';
+function finish(g, winner){
+  g.over = true; g.movable = []; renderCards();
+  const won = winner === 3;
+  S.games++; setInterCount(interCount() + 1);
+  let stars = 0, pts = 0;
+  if (won){
+    stars = g.lost === 0 ? 3 : g.lost <= 2 ? 2 : 1;
+    pts = 100 * g.level + stars * 50 + g.caps * 10;
+    S.wins++; S.stars[g.level] = Math.max(S.stars[g.level] || 0, stars);
+    if (g.level < LEVELS.length) S.unlocked = Math.max(S.unlocked, g.level + 1);
+    sfx.win(); haptic('heavy');
+  } else {
+    pts = g.toks[3].filter(t => t.p === 57).length * 10 + g.caps * 10; sfx.lose();
+  }
+  S.points += pts; save();
+  if (won) $('resIcon').innerHTML = ic('trophy');
+  else { $('resIcon').innerHTML = '<img class="flg" alt="">'; $('resIcon').firstChild.src = flagURL(g.seats[winner].country.code); }
+  resWon = won; $('resTitle').textContent = won ? T().win : T().lose;
+  $('resStars').innerHTML = won ? starsHTML(stars, 3) : '';
+  resPtsFn = () => T().pts(pts); $('resPts').textContent = resPtsFn();
+  resNoteFn = () => won ? T().youWinNote : (T().winnerIs(cn(g.seats[winner])) + '. ' + T().youLoseNote);
+  $('resNote').dir = T().dir; $('resNote').textContent = resNoteFn();
+  $('resNext').style.display = won && g.level < LEVELS.length ? '' : 'none';
+  setTimeout(() => { if (G === g) openModal('resModal'); }, 900);
+}
+
+function startLevel(level){
+  closeModal('resModal'); closeModal('leaveModal');
+  S.sel = level; save();
+  G = newGame(level);
+  __cnt("flag-wars-plays");
+  updatePause();
+  show('game');
+  $('gTitle').textContent = T().level + ' ' + level;
+  $('gSub').textContent = diffLabel(topDiff(level)) + ' · ' + T().tokens(G.n);
+  renderDice(0); renderCards(); diceColor(3); setStatus('');
+  runGame(G);
+}
+function leaveGame(){ if (G) G.over = true; G = null; paused = false; closeModal('leaveModal'); closeModal('resModal'); show('menu'); renderMenu(); }
+
+/* ---------------------------- Menu ---------------------------- */
+function renderMenu(){
+  const t = T(), c = byCode(S.country);
+  $('heroFlag').src = flagURL(c.code); $('heroName').textContent = countryName(c);
+  $('heroSub').textContent = t.heroSub(S.sel);
+  setBtn($('playBtn'), 'play', t.play + ' - ' + t.level + ' ' + S.sel);
+  setBtn($('changeBtn'), 'flag', t.change);
+  $('levels').innerHTML = LEVELS.map((cfg, i) => {
+    const n = i + 1, lock = n > S.unlocked, st = S.stars[n] || 0;
+    return '<div class="lvl' + (lock ? ' lock' : '') + (n === S.sel ? ' sel' : '') + '" data-l="' + n + '">' +
+      (lock ? ic('lock') : '<div class="n">' + n + '</div>') + '<div class="d">' + diffLabel(topDiff(n)) + '</div>' +
+      '<div class="tk">' + t.tokens(cfg.tokens) + '</div><div class="st">' + (lock ? '' : starsHTML(st, 3)) + '</div></div>';
+  }).join('');
+  $('sWins').textContent = S.wins; $('sGames').textContent = S.games; $('sPts').textContent = S.points;
+  $('soundBtn').innerHTML = ic(S.sound ? 'soundOn' : 'soundOff');
+}
+$('levels').addEventListener('click', e => {
+  const el = e.target.closest('.lvl'); if (!el) return;
+  const n = +el.dataset.l;
+  if (n > S.unlocked){ toast(T().locked); return; }
+  S.sel = n; save(); renderMenu();
+});
+$('playBtn').addEventListener('click', () => startAfterBreak(S.sel));
+$('changeBtn').addEventListener('click', () => { $('searchBox').value = ''; renderPicker(''); show('picker'); });
+$('pickBack').addEventListener('click', () => show('menu'));
+$('soundBtn').addEventListener('click', () => { S.sound = !S.sound; save(); renderMenu(); if (S.sound) sfx.hop(); });
+
+function renderPicker(q){
+  q = (q || '').trim().toLowerCase();
+  const items = COUNTRIES.filter(c => !q || countryName(c).toLowerCase().includes(q) || c.en.toLowerCase().includes(q));
+  const grid = $('countryGrid'); grid.innerHTML = '';
+  items.forEach(c => {
+    const d = document.createElement('div'); d.className = 'cItem' + (c.code === S.country ? ' selected' : ''); d.dataset.c = c.code;
+    d.innerHTML = '<img class="flg" alt="">' ; d.firstChild.src = flagURL(c.code);
+    d.appendChild(document.createTextNode(countryName(c))); grid.appendChild(d);
+  });
+  $('noCountry').style.display = items.length ? 'none' : 'block';
+}
+$('searchBox').addEventListener('input', e => renderPicker(e.target.value));
+$('countryGrid').addEventListener('click', e => {
+  const el = e.target.closest('.cItem'); if (!el) return;
+  S.country = el.dataset.c; save(); renderMenu(); show('menu');
+});
+
+/* ---------------------------- Modals ---------------------------- */
+function openHow(){
+  const ul = $('howList'); ul.innerHTML = '';
+  T().how.forEach(s => { const li = document.createElement('li'); li.textContent = s; ul.appendChild(li); });
+  openModal('howModal');
+}
+$('howBtn').addEventListener('click', openHow); $('gHow').addEventListener('click', openHow);
+$('howClose').addEventListener('click', () => closeModal('howModal'));
+$('gBack').addEventListener('click', () => { if (G && !G.over) openModal('leaveModal'); else leaveGame(); });
+$('leaveStay').addEventListener('click', () => closeModal('leaveModal'));
+$('leaveYes').addEventListener('click', leaveGame);
+$('resNext').addEventListener('click', () => startAfterBreak(Math.min(G.level + 1, LEVELS.length)));
+$('resAgain').addEventListener('click', () => startAfterBreak(G.level));
+$('resMenu').addEventListener('click', leaveGame);
+['howModal','leaveModal'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) closeModal(id); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') ['howModal','leaveModal'].forEach(closeModal); });
+
+/* ---------------------------- Ads (optional, never automatic) ---------------------------- */
+function deviceId(){
+  let id = '';
+  try { id = localStorage.getItem('flagwars_uid') || ''; } catch (e) {}
+  if (!id){
+    try { id = crypto.randomUUID(); }
+    catch (e) { id = 'fw-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12); }
+    try { localStorage.setItem('flagwars_uid', id); } catch (e) {}
+  }
+  return id;
+}
+/* ================================================================
+   ADS: one thin adapter. This is the only place in the file that touches
+   an ad SDK; nothing else calls an SDK directly.
+
+     provider 'none'         nothing is loaded and both calls resolve false,
+                             so the page makes no network requests at all.
+     provider 'gamemonetize' GameMonetize HTML5 SDK, loaded on the first ad
+                             request (never on page load). Put the gameId from
+                             the GameMonetize dashboard in AD_CONFIG.
+
+   GameMonetize's HTML5 SDK (https://api.gamemonetize.com/sdk.js) documents one
+   ad call, sdk.showBanner(), plus the events SDK_GAME_PAUSE / SDK_GAME_START /
+   SDK_READY. It documents no rewarded API and no completion callback, so
+   showRewarded() always resolves false: a reward is never promised.
+   ================================================================ */
+const Ads = (function () {
+  const SRC = 'https://api.gamemonetize.com/sdk.js', ID = 'gamemonetize-sdk';
+  let loading = null, hooks = null;
+  function load() {
+    if (AD_CONFIG.provider !== 'gamemonetize') return Promise.reject(new Error('off'));
+    if (window.sdk && typeof window.sdk.showBanner === 'function') return Promise.resolve();
+    if (loading) return loading;
+    loading = new Promise(function (res, rej) {
+      window.SDK_OPTIONS = {
+        gameId: AD_CONFIG.gameId,
+        onEvent: function (a) {
+          if (!a) return;
+          if (a.name === 'SDK_GAME_PAUSE') { if (hooks && hooks.pause) hooks.pause(); }        /* pause AND mute */
+          else if (a.name === 'SDK_GAME_START') { if (hooks && hooks.resume) hooks.resume(); } /* ad finished */
+        }
+      };
+      const first = document.getElementsByTagName('script')[0];
+      const js = document.createElement('script');
+      js.id = ID; js.src = SRC; js.async = true;
+      js.onload = function () { res(); };
+      js.onerror = function () { loading = null; rej(new Error('sdk')); };
+      first.parentNode.insertBefore(js, first);
+      setTimeout(function () { if (window.sdk) res(); }, 8000);
+    });
+    return loading;
+  }
+  return {
+    provider: AD_CONFIG.provider,
+    canReward: false,                                  /* no rewarded API exists yet */
+    showRewarded: function () { return Promise.resolve(false); },
+    showInterstitial: function (h) {
+      if (AD_CONFIG.provider !== 'gamemonetize') return Promise.resolve(false);
+      hooks = h || null;
+      return load().then(function () {
+        if (window.sdk && typeof window.sdk.showBanner === 'function') { window.sdk.showBanner(); return true; }
+        return false;
+      }).catch(function () { return false; });         /* SDK blocked or failed: the game carries on */
+    }
+  };
+})();
+
+const adHooks = { pause: function () { adMuted = true; }, resume: function () { adMuted = false; } };
+
+let adBusy = false;
+async function watchAd(){
+  if (adBusy) return;                        /* one ad at a time */
+  adBusy = true;
+  const t = T();
+  let completed = false;
+  try { completed = await Ads.showRewarded(); } catch (e) { completed = false; } finally { adBusy = false; }
+  if (completed){ S.points += AD_REWARD; save(); renderMenu(); toast(t.adDone); }
+  else { toast(t.adNotReady); }
+}
+/* ---- Interstitial between games: only at the start of the NEXT game, never at app open, never mid-game ---- */
+const INTER_KEY = 'flagwars_inter_count';
+const interCount = () => { try { return parseInt(localStorage.getItem(INTER_KEY) || '0', 10) || 0; } catch (e) { return 0; } };
+const setInterCount = n => { try { localStorage.setItem(INTER_KEY, String(n)); } catch (e) {} };
+async function maybeInterstitial(){
+  if (interCount() < interstitialEvery()) return;           /* not due yet */
+  setInterCount(0);                                         /* at most one try per cycle */
+  await Ads.showInterstitial(adHooks);
+}
+let starting = false;
+async function startAfterBreak(level){
+  if (starting) return;
+  starting = true;
+  try { await maybeInterstitial(); } catch (e) {}
+  starting = false;
+  startLevel(level);
+}
+
+
+
+/* ---------------------------- Language ---------------------------- */
+function applyLang(){
+  const t = T();
+  document.documentElement.lang = lang; document.documentElement.dir = t.dir;
+  document.title = 'Flag Wars';
+  $('langSel').value = lang;
+  $('tTitle').textContent = t.title; $('tLevels').textContent = t.levels;
+  $('tWins').textContent = t.wins; $('tGames').textContent = t.games; $('tPts').textContent = t.points;
+  setBtn($('howBtn'), 'help', t.howTitle);
+  $('tFooter').textContent = t.footer;
+  $('tPick').textContent = t.pick; $('searchBox').placeholder = t.search; $('noCountry').textContent = t.noCountry;
+  $('howTitle').textContent = t.howTitle; $('howClose').textContent = t.close;
+  $('leaveTitle').textContent = t.leave; $('leaveNote').textContent = t.leaveNote; $('leaveStay').textContent = t.stay; $('leaveYes').textContent = t.leaveYes;
+  $('resNext').textContent = t.nextLevel; $('resAgain').textContent = t.playAgain; $('resMenu').textContent = t.menu;
+  paintStatus(); $('resNote').dir = t.dir; $('resNote').textContent = resNoteFn(); $('resPts').textContent = resPtsFn();
+  if (G){ $('resTitle').textContent = resWon ? t.win : t.lose; }
+  renderMenu(); renderPicker($('searchBox').value);
+  if (G){ $('gTitle').textContent = t.level + ' ' + G.level; $('gSub').textContent = diffLabel(topDiff(G.level)) + ' · ' + t.tokens(G.n); renderCards(); }
+}
+$('langSel').addEventListener('change', e => { lang = e.target.value; S.lang = lang; save(); applyLang(); });
+
+/* ---------------------------- Boot ---------------------------- */
+renderDice(0);
+applyLang();
+
+</script>
+</body>
+</html>
