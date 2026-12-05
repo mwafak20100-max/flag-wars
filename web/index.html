@@ -982,7 +982,6 @@ function startLevel(level){
   closeModal('resModal'); closeModal('leaveModal');
   S.sel = level; save();
   G = newGame(level);
-  __cnt("flag-wars-plays");
   updatePause();
   show('game');
   $('gTitle').textContent = T().level + ' ' + level;
