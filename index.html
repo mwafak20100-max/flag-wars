@@ -284,6 +284,17 @@ __cnt("flag-wars-opens");
    ===================================================================== */
 const OTHER_GAME_URL = 'https://t.me/PrismPopGameBot';
 const BOT_LINK = 'https://t.me/FlagWarsGameBot/play';
+/* ---- Share attribution: the invite link carries who sent it, with no server ----
+   Invite:        https://t.me/FlagWarsGameBot/play?startapp=u<telegram user id>
+   Friend match:  ...?startapp=u<id>_<packed board>, so the prefix says who shared it and the rest is the
+   board the friend-link codec already understands. A plain u<id> carries no board and opens the menu. */
+function myShareCode(){ try { const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; return u && u.id ? 'u' + u.id : ''; } catch (e) { return ''; } }
+function shareLink(){ const c = myShareCode(); return BOT_LINK + (c ? '?startapp=' + c : ''); }
+function shareLine(){
+  const p = (S && S.points) | 0;
+  return p > 0 ? 'Flag Wars - ludo with your country\'s flag. I am on ' + p + ' points, think you can beat me?'
+               : 'Flag Wars - ludo with your country\'s flag. Can you beat 3 countries?';
+}
 const DONATE_ADDR = 'UQC3CMfrPiJYSJ0b5MLh3kwFFuMie2OxzDc0w0IGh77nSUhP';
 const TONKEEPER_URL = 'https://app.tonkeeper.com/transfer/' + DONATE_ADDR;
 /* Rewarded ads. Nothing is loaded at start: the SDKs load on the first tap of the "Watch ad" button.
@@ -1226,16 +1237,17 @@ function grantShareBonus(){
   S.points += SHARE_BONUS; save(); renderMenu(); toast(T().shareBonus);
 }
 async function shareInvite(){
-  const text = T().shareText, tgUrl = 'https://t.me/share/url?url=' + encodeURIComponent(BOT_LINK) + '&text=' + encodeURIComponent(text);
+  const text = shareLine(), link = shareLink();
+  const tgUrl = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text);
   try { if (tg && tg.initData && typeof tg.openTelegramLink === 'function'){ tg.openTelegramLink(tgUrl); grantShareBonus(); return; } } catch (e) {}
   if (navigator.share){
-    try { await navigator.share({ title:'Flag Wars', text:text, url:BOT_LINK }); grantShareBonus(); return; }
+    try { await navigator.share({ title:'Flag Wars', text:text, url:link }); grantShareBonus(); return; }
     catch (e) { if (e && e.name === 'AbortError') return; }        /* cancelled: no bonus */
   }
   let w = null; try { w = window.open(tgUrl, '_blank'); } catch (e) {}
   if (w){ grantShareBonus(); return; }
-  const ok = await copyText(text + ' ' + BOT_LINK);               /* last resort: copy, no bonus */
-  toast(ok ? T().inviteCopied : BOT_LINK);
+  const ok = await copyText(text + ' ' + link);                   /* last resort: copy, no bonus */
+  toast(ok ? T().inviteCopied : link);
 }
 $('shareBtn').addEventListener('click', shareInvite);
 $('resShare').addEventListener('click', () => { if (G && G.friend) shareState(); else shareInvite(); });
@@ -1325,7 +1337,7 @@ function unpackState(code){
              movable:[], waitTok:null, waitDice:null, seed, rolls, friend:true, winSeat: done ? win : null };
   } catch (e) { return null; }
 }
-function friendUrl(g){ return BOT_LINK + '?startapp=' + packState(g); }
+function friendUrl(g){ const c = myShareCode(); return BOT_LINK + '?startapp=' + (c ? c + '_' : '') + packState(g); }
 function stateParam(){                            /* Telegram puts it in start_param; the query is for browsers */
   try {
     const q = new URLSearchParams(location.search || '');
@@ -1360,7 +1372,7 @@ async function shareState(){
   try {
     if (!G) return shareInvite();
     if (!G.over && !(G.turn === 3 && G.waitDice)){ toast(tx('friendWait')); return; }   /* never mid-move */
-    const url = friendUrl(G), text = tx('friendShareText');
+    const url = friendUrl(G), text = 'I stopped here in Flag Wars. Take my place and finish it!';
     const tgUrl = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
     try { if (tg && tg.initData && typeof tg.openTelegramLink === 'function'){ tg.openTelegramLink(tgUrl); grantShareBonus(); return; } } catch (e) {}
     if (navigator.share){
@@ -1401,8 +1413,11 @@ function finishFriend(g, winner){
   setTimeout(() => { if (G === g) openModal('resModal'); }, 900);
 }
 function bootFriend(){
-  const p = stateParam();
+  let p = stateParam();
   if (!p) return false;
+  const m = /^u(\d{1,15})(?:_([A-Za-z0-9\-_]+))?$/.exec(p);
+  if (m){ try { __cnt('share_u' + m[1]); } catch (e) {} p = m[2] || ''; }  /* counted: who brought this launch */
+  if (!p) return false;                                                   /* plain invite: no board to open */
   const g = unpackState(p);
   if (!g) return false;                            /* a broken link falls back to the normal menu */
   startFriend(g);
