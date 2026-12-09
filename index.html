@@ -1238,9 +1238,31 @@ function grantShareBonus(){
   } catch (e) { return; }                                          /* no storage = no bonus, nothing to farm */
   S.points += SHARE_BONUS; save(); renderMenu(); toast(T().shareBonus);
 }
+/* Share a card: the games service prepares a message with a picture and a Play button,
+   then Telegram's own share sheet opens with it. Falls back to the plain text share. */
+function shareCard(sp, text, link){
+  try {
+    if (!tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user || typeof tg.shareMessage !== 'function') return false;
+    const uid = tg.initDataUnsafe.user.id;
+    const q = 'g=fw&u=' + encodeURIComponent(uid) + '&sp=' + encodeURIComponent(String(sp).slice(0,200)) + '&n=' + encodeURIComponent(tg.initDataUnsafe.user.first_name || '');
+    fetch(SHARE_API + '/share?' + q, { cache:'no-store' }).then(r=>r.json()).then(j=>{
+      if (j && j.ok && j.id){ try { tg.shareMessage(j.id, function(){}); } catch(e){} } else { shareFallbackText(text, link); }
+    }).catch(()=>{ shareFallbackText(text, link); });
+    return true;
+  } catch (e) { return false; }
+}
+function shareFallbackText(text, link){
+  const tgUrl = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text);
+  try { if (tg && tg.initData && typeof tg.openTelegramLink === 'function'){ tg.openTelegramLink(tgUrl); return; } } catch (e) {}
+  if (navigator.share){ try { navigator.share({ title:'Flag Wars', text:text, url:link }).catch(()=>{}); return; } catch (e) {} }
+  try { window.open(tgUrl, '_blank'); } catch (e) {}
+}
+const SHARE_API = 'https://mwafak-games.mwafak20100.workers.dev';
 async function shareInvite(){
   __cnt('flag-wars-share');
   const text = shareLine(), link = shareLink();
+  const _spi = (function(){ const s = String(link), i = s.indexOf('?startapp='); return i >= 0 ? s.slice(i+10) : ''; })();
+  if (shareCard(_spi, text, link)){ grantShareBonus(); return; }
   const tgUrl = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text);
   try { if (tg && tg.initData && typeof tg.openTelegramLink === 'function'){ tg.openTelegramLink(tgUrl); grantShareBonus(); return; } } catch (e) {}
   if (navigator.share){
@@ -1389,6 +1411,8 @@ async function shareState(){
     if (!G) return shareInvite();
     if (!G.over && !(G.turn === 3 && G.waitDice)){ toast(tx('friendWait')); return; }   /* never mid-move */
     const url = friendUrl(G), text = 'I stopped here in Flag Wars. Take my place and finish it!';
+    const _sp = (function(){ const s = String(url), i = s.indexOf('?startapp='); return i >= 0 ? s.slice(i+10) : ''; })();
+    if (shareCard(_sp, text, url)){ grantShareBonus(); return; }
     const tgUrl = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text);
     try { if (tg && tg.initData && typeof tg.openTelegramLink === 'function'){ tg.openTelegramLink(tgUrl); grantShareBonus(); return; } } catch (e) {}
     if (navigator.share){
