@@ -1043,6 +1043,7 @@ function finish(g, winner){
   resNoteFn = () => won ? T().youWinNote : (T().winnerIs(cn(g.seats[winner])) + '. ' + T().youLoseNote);
   $('resNote').dir = T().dir; $('resNote').textContent = resNoteFn();
   $('resNext').style.display = won && g.level < LEVELS.length ? '' : 'none';
+  paintResultButtons();                                  /* a loss turns the takeover link into the main button */
   setTimeout(() => { if (G === g) openModal('resModal'); }, 900);
 }
 
