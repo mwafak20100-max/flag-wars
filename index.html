@@ -151,6 +151,14 @@ button{font-family:inherit;color:inherit}
 #diceBtn{filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
 .ic .f{fill:currentColor;stroke:none}
 .lvl .n{line-height:1.25}
+<style>
+#nameModal .mCard{max-width:340px}
+#nameIn{width:100%;max-width:300px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-size:22px;text-align:center;font-weight:700;margin:12px 0;outline:0;letter-spacing:0;unicode-bidi:plaintext}
+#nameIn.bad{border-color:#ff5f7a}
+.resMedal{display:none;flex-direction:column;align-items:center;margin:4px 0 8px}
+.resMedal.on{display:flex}
+.resMedal .mStar{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;line-height:1;color:#7a4300;background:radial-gradient(circle at 35% 28%,#fff6c0,#ffc61a 55%,#b8770a);border:4px solid #fff0a0;box-shadow:0 0 26px rgba(255,176,46,.85),inset 0 0 12px rgba(120,60,0,.55)}
+.resMedal .mName{font-size:24px;font-weight:900;color:#fff;letter-spacing:0;unicode-bidi:plaintext;text-shadow:0 0 14px #59e0ff,0 2px 6px #000;max-width:88vw;white-space:nowrap;margin-top:4px}
 </style>
 </head>
 <body>
@@ -242,6 +250,7 @@ button{font-family:inherit;color:inherit}
   <div class="resBig" id="resIcon"></div>
   <div class="mTitle" id="resTitle"></div>
   <div class="resStars" id="resStars"></div>
+  <div class="resMedal" id="resMedal"><div class="mStar">★</div><div class="mName" id="resName" dir="auto"></div></div>
   <div class="resPts" id="resPts"></div>
   <div class="mNote" id="resNote" style="text-align:center"></div>
   <button class="btn btnPrimary" id="resNext"></button>
@@ -249,6 +258,13 @@ button{font-family:inherit;color:inherit}
   <button class="btn btnGhost" id="resAd"></button>
   <button class="btn btnGhost" id="resShare"></button>
   <button class="mClose" id="resMenu"></button>
+</div></div>
+
+<!-- Name -->
+<div class="modal" id="nameModal"><div class="mCard">
+  <div class="mTitle" id="nameTitle">Your name</div>
+  <input id="nameIn" maxlength="14" dir="auto" autocomplete="off" autocapitalize="words" placeholder="Type your name">
+  <button class="btn btnPrimary" id="nameOk">Start</button>
 </div></div>
 
 <!-- How to play -->
@@ -580,7 +596,7 @@ $('langSel').innerHTML = LANG_ORDER.map(k => '<option value="' + k + '">' + STR[
 
 /* ---------------------------- Save data ---------------------------- */
 const KEY = 'flagwars_ludo_v2';
-let S = { lang:'en', country:'EG', unlocked:1, stars:{}, wins:0, games:0, points:0, sound:true, sel:1 };
+let S = { lang:'en', country:'EG', unlocked:1, stars:{}, wins:0, games:0, points:0, sound:true, sel:1, name:'' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 let lang = STR[S.lang] ? S.lang : 'en';
 if (!COUNTRIES.some(c => c.code === S.country)) S.country = 'EG';
@@ -1041,6 +1057,7 @@ function finish(g, winner){
   else { $('resIcon').innerHTML = '<img class="flg" alt="">'; $('resIcon').firstChild.src = flagURL(g.seats[winner].country.code); }
   resWon = won; $('resTitle').textContent = won ? T().win : T().lose;
   $('resStars').innerHTML = won ? starsHTML(stars, 3) : '';
+  try { $('resMedal').classList.toggle('on', !!won); $('resName').textContent = won ? playerName() : ''; } catch (e) {}
   resPtsFn = () => T().pts(pts); $('resPts').textContent = resPtsFn();
   resNoteFn = () => won ? T().youWinNote : (T().winnerIs(cn(g.seats[winner])) + '. ' + T().youLoseNote);
   $('resNote').dir = T().dir; $('resNote').textContent = resNoteFn();
@@ -1221,6 +1238,7 @@ async function maybeInterstitial(){
 }
 let starting = false;
 async function startAfterBreak(level){
+  if (!playerName()){ askName(() => startAfterBreak(level)); return; }
   if (starting) return;
   starting = true;
   try { await maybeInterstitial(); } catch (e) {}
@@ -1277,8 +1295,49 @@ async function shareInvite(){
   toast(ok ? T().inviteCopied : link);
 }
 $('shareBtn').addEventListener('click', shareInvite);
-$('resShare').addEventListener('click', () => { if (G && G.friend) shareState(); else shareInvite(); });
+$('resShare').addEventListener('click', () => { if (G && G.friend) shareState(); else if (resWon) shareWin(); else shareInvite(); });
 $('gShare').addEventListener('click', shareState);
+/* ---------------------------- Player name + win share ---------------------------- */
+const NAME_STR = {
+  en:{ t:'Your name', p:'Type your name', b:'Start' },
+  ar:{ t:'اسمك', p:'اكتب اسمك', b:'ابدأ' },
+  hi:{ t:'आपका नाम', p:'अपना नाम लिखें', b:'शुरू करें' },
+  id:{ t:'Nama kamu', p:'Tulis nama kamu', b:'Mulai' },
+  ur:{ t:'آپ کا نام', p:'اپنا نام لکھیں', b:'شروع کریں' },
+  es:{ t:'Tu nombre', p:'Escribe tu nombre', b:'Empezar' }
+};
+const NS = () => NAME_STR[lang] || NAME_STR.en;
+const playerName = () => String(S.name || '').trim();
+let afterName = null;
+function askName(cb){
+  afterName = cb;
+  const n = NS();
+  $('nameTitle').textContent = n.t; $('nameIn').placeholder = n.p;
+  $('nameIn').value = playerName(); $('nameOk').textContent = n.b;
+  openModal('nameModal');
+  setTimeout(() => { try { $('nameIn').focus(); } catch (e) {} }, 80);
+}
+function saveName(){
+  const v = String($('nameIn').value || '').replace(/[<>&]/g, '').trim().slice(0, 14);
+  if (!v){ $('nameIn').classList.add('bad'); return; }
+  $('nameIn').classList.remove('bad');
+  S.name = v; save(); closeModal('nameModal');
+  const f = afterName; afterName = null; if (f) f();
+}
+$('nameOk').addEventListener('click', saveName);
+$('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); saveName(); } });
+function winLine(){
+  const n = playerName() || 'I';
+  const st = (G && S.stars[G.level]) || 0;
+  return n + ' won level ' + (G ? G.level : 1) + ' of Flag Wars' + (st ? ' with ' + st + (st === 1 ? ' star' : ' stars') : '') + '! Can you beat it?';
+}
+async function shareWin(){
+  __cnt('flag-wars-share');
+  const text = winLine(), link = shareLink();
+  const _sp = (function(){ const s = String(link), i = s.indexOf('?startapp='); return i >= 0 ? s.slice(i + 10) : ''; })();
+  if (shareCard(_sp, text, link)){ grantShareBonus(); return; }
+  shareFallbackText(text, link);
+}
 
 /* ---------------------------- Friend link: the position travels inside the link ----------------------------
    No server and no account. The link carries the whole position, so a friend opens it inside the chat, sees
@@ -1514,6 +1573,15 @@ $('langSel').addEventListener('change', e => { lang = e.target.value; S.lang = l
 renderDice(0);
 applyLang();
 bootFriend();
+
+/* test hook: open with #wintest to land on a won level, for automated checks only */
+(function(){
+  var h = location.hash || '';
+  if (!/wintest/.test(h)) return;
+  var m = /name=([^&]+)/.exec(h);
+  if (m){ try { S.name = decodeURIComponent(m[1]).slice(0,14); save(); renderMenu(); } catch (e) {} }
+  setTimeout(function(){ try { startLevel(1); setTimeout(function(){ try { if (G){ G.lost = 0; G.caps = 3; finish(G, 3); } } catch(e){} }, 1500); } catch (e) {} }, 500);
+})();
 
 </script>
 </body>
