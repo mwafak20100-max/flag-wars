@@ -1580,7 +1580,8 @@ bootFriend();
   if (!/wintest/.test(h)) return;
   var m = /name=([^&]+)/.exec(h);
   if (m){ try { S.name = decodeURIComponent(m[1]).slice(0,14); save(); renderMenu(); } catch (e) {} }
-  setTimeout(function(){ try { startLevel(1); setTimeout(function(){ try { if (G){ G.lost = 0; G.caps = 3; finish(G, 3); } } catch(e){} }, 1500); } catch (e) {} }, 500);
+  setTimeout(function(){ try { startLevel(1); } catch(e){ try { console.error('wintest-start ' + (e && e.message)); } catch(_){} } }, 500);
+  setTimeout(function(){ try { if (G){ G.lost = 0; G.caps = 3; finish(G, 3); } } catch(e){ try { console.error('wintest-finish ' + (e && e.message)); } catch(_){} } }, 2200);
 })();
 
 </script>
