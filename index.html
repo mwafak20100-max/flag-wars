@@ -7,7 +7,8 @@
 <meta name="theme-color" content="#0b1220">
 <title>Flag Wars</title>
 <!-- Telegram Mini Apps SDK (optional: the game also runs as a plain page) -->
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<!-- Telegram SDK served from this repo: the CDN copy added ~600 ms to first paint -->
+<link rel="preload" as="script" href="telegram-web-app.js"><script src="telegram-web-app.js"></script>
 <!-- Ad SDKs (CleanAds, GigaPub) are loaded lazily by the script below when the player taps "Watch ad". -->
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
