@@ -152,9 +152,6 @@ button{font-family:inherit;color:inherit}
 .ic .f{fill:currentColor;stroke:none}
 .lvl .n{line-height:1.25}
 <style>
-#nameModal .mCard{max-width:340px}
-#nameIn{width:100%;max-width:300px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-size:22px;text-align:center;font-weight:700;margin:12px 0;outline:0;letter-spacing:0;unicode-bidi:plaintext}
-#nameIn.bad{border-color:#ff5f7a}
 .resMedal{display:none;flex-direction:column;align-items:center;margin:4px 0 8px}
 .resMedal.on{display:flex}
 .resMedal .mStar{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;line-height:1;color:#7a4300;background:radial-gradient(circle at 35% 28%,#fff6c0,#ffc61a 55%,#b8770a);border:4px solid #fff0a0;box-shadow:0 0 26px rgba(255,176,46,.85),inset 0 0 12px rgba(120,60,0,.55)}
@@ -258,13 +255,6 @@ button{font-family:inherit;color:inherit}
   <button class="btn btnGhost" id="resAd"></button>
   <button class="btn btnGhost" id="resShare"></button>
   <button class="mClose" id="resMenu"></button>
-</div></div>
-
-<!-- Name -->
-<div class="modal" id="nameModal"><div class="mCard">
-  <div class="mTitle" id="nameTitle">Your name</div>
-  <input id="nameIn" maxlength="14" dir="auto" autocomplete="off" autocapitalize="words" placeholder="Type your name">
-  <button class="btn btnPrimary" id="nameOk">Start</button>
 </div></div>
 
 <!-- How to play -->
@@ -1238,7 +1228,6 @@ async function maybeInterstitial(){
 }
 let starting = false;
 async function startAfterBreak(level){
-  if (!playerName()){ askName(() => startAfterBreak(level)); return; }
   if (starting) return;
   starting = true;
   try { await maybeInterstitial(); } catch (e) {}
@@ -1297,35 +1286,13 @@ async function shareInvite(){
 $('shareBtn').addEventListener('click', shareInvite);
 $('resShare').addEventListener('click', () => { if (G && G.friend) shareState(); else if (resWon) shareWin(); else shareInvite(); });
 $('gShare').addEventListener('click', shareState);
-/* ---------------------------- Player name + win share ---------------------------- */
-const NAME_STR = {
-  en:{ t:'Your name', p:'Type your name', b:'Start' },
-  ar:{ t:'اسمك', p:'اكتب اسمك', b:'ابدأ' },
-  hi:{ t:'आपका नाम', p:'अपना नाम लिखें', b:'शुरू करें' },
-  id:{ t:'Nama kamu', p:'Tulis nama kamu', b:'Mulai' },
-  ur:{ t:'آپ کا نام', p:'اپنا نام لکھیں', b:'شروع کریں' },
-  es:{ t:'Tu nombre', p:'Escribe tu nombre', b:'Empezar' }
+/* ---------------------------- Player name + win share ----------------------------
+   No name prompt: the player taps Play and the game starts. The win medal and the
+   share line use a fixed name per language, so nothing is left blank. */
+const DEFAULT_NAME = {
+  en:'Player', ar:'لاعب', hi:'खिलाड़ी', id:'Pemain', ur:'کھلاڑی', es:'Jugador'
 };
-const NS = () => NAME_STR[lang] || NAME_STR.en;
-const playerName = () => String(S.name || '').trim();
-let afterName = null;
-function askName(cb){
-  afterName = cb;
-  const n = NS();
-  $('nameTitle').textContent = n.t; $('nameIn').placeholder = n.p;
-  $('nameIn').value = playerName(); $('nameOk').textContent = n.b;
-  openModal('nameModal');
-  setTimeout(() => { try { $('nameIn').focus(); } catch (e) {} }, 80);
-}
-function saveName(){
-  const v = String($('nameIn').value || '').replace(/[<>&]/g, '').trim().slice(0, 14);
-  if (!v){ $('nameIn').value = 'Guest'; return saveName(); }
-  $('nameIn').classList.remove('bad');
-  S.name = v; save(); closeModal('nameModal');
-  const f = afterName; afterName = null; if (f) f();
-}
-$('nameOk').addEventListener('click', saveName);
-$('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); saveName(); } });
+const playerName = () => String(S.name || '').trim() || (DEFAULT_NAME[lang] || DEFAULT_NAME.en);
 function winLine(){
   const n = playerName() || 'I';
   const st = (G && S.stars[G.level]) || 0;
