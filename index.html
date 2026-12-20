@@ -587,6 +587,7 @@ $('langSel').innerHTML = LANG_ORDER.map(k => '<option value="' + k + '">' + STR[
 
 /* ---------------------------- Save data ---------------------------- */
 const KEY = 'flagwars_ludo_v2';
+const AVATAR = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#243049"/><circle cx="32" cy="24" r="11" fill="#9fb0c9"/><path d="M12 56c3-12 11-18 20-18s17 6 20 18z" fill="#9fb0c9"/></svg>');
 let S = { lang:'en', country:'', unlocked:1, stars:{}, wins:0, games:0, points:0, sound:true, sel:1, name:'' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 let lang = STR[S.lang] ? S.lang : 'en';
@@ -832,7 +833,7 @@ function drawToken(seat, k, t, group, mov){
   /* flag medallion */
   const ri = r * .66;
   ctx.save(); ctx.beginPath(); ctx.arc(x, y, ri, 0, 7); ctx.clip();
-  ctx.drawImage(flagCanvas(G.seats[seat].country.code).cv, x - ri * 1.5, y - ri, ri * 3, ri * 2); ctx.restore();
+  if (!G.seats[seat].human) ctx.drawImage(flagCanvas(G.seats[seat].country.code).cv, x - ri * 1.5, y - ri, ri * 3, ri * 2); ctx.restore();
   ctx.beginPath(); ctx.arc(x, y, ri, 0, 7); ctx.lineWidth = U * .05; ctx.strokeStyle = '#fff'; ctx.stroke();
   /* gloss */
   ctx.beginPath(); ctx.ellipse(x - r * .3, y - r * .5, r * .42, r * .2, -.5, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fill();
@@ -926,7 +927,7 @@ function renderCards(){
     el.style.setProperty('--c', COLORS[s]);
     el.classList.toggle('active', G.turn === s && !G.over);
     el.innerHTML = '<img class="flg" alt=""><span class="nm"><b></b><i></i></span><span class="pips"></span>';
-    el.querySelector('img').src = flagURL(st.country.code);
+    el.querySelector('img').src = st.human ? AVATAR : flagURL(st.country.code);
     el.querySelector('b').textContent = st.human ? (S.name || T().you) : countryName(st.country);
     el.querySelector('i').textContent = st.human ? '' : diffLabel(st.diff);
     el.querySelector('.pips').innerHTML = G.toks[s].map(t => '<u class="' + (t.p === 57 ? 'on' : '') + '"></u>').join('');
@@ -1045,7 +1046,7 @@ function finish(g, winner){
   }
   S.points += pts; save();
   if (won) $('resIcon').innerHTML = ic('trophy');
-  else { $('resIcon').innerHTML = '<img class="flg" alt="">'; $('resIcon').firstChild.src = flagURL(g.seats[winner].country.code); }
+  else { $('resIcon').innerHTML = '<img class="flg" alt="">'; $('resIcon').firstChild.src = g.seats[winner].human ? AVATAR : flagURL(g.seats[winner].country.code); }
   resWon = won; $('resTitle').textContent = won ? T().win : T().lose;
   $('resStars').innerHTML = won ? starsHTML(stars, 3) : '';
   try { $('resMedal').classList.toggle('on', !!won); $('resName').textContent = won ? playerName() : ''; } catch (e) {}
@@ -1073,7 +1074,7 @@ function leaveGame(){ if (G) G.over = true; G = null; paused = false; closeModal
 /* ---------------------------- Menu ---------------------------- */
 function renderMenu(){
   const t = T(), c = byCode(S.country);
-  $('heroFlag').src = flagURL(c.code); $('heroName').textContent = (S.name || t.you);
+  $('heroFlag').src = AVATAR; $('heroName').textContent = (S.name || t.you);
   $('heroSub').textContent = t.heroSub(S.sel);
   setBtn($('playBtn'), 'play', t.play + ' - ' + t.level + ' ' + S.sel);
   setBtn($('changeBtn'), 'flag', t.change);
