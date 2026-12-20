@@ -446,7 +446,7 @@ const COUNTRIES = [
 ['US','USA'],['GB','UK'],['CA','Canada'],['FR','France'],['DE','Germany'],['IT','Italy'],['RU','Russia'],['UA','Ukraine'],
 ['PL','Poland'],['NG','Nigeria'],['PH','Philippines'],['JP','Japan']
 ].map(a => ({ code:a[0], en:a[1] }));
-const byCode = code => COUNTRIES.find(c => c.code === code) || COUNTRIES[3];
+let DEFC = null; const byCode = code => COUNTRIES.find(c => c.code === code) || (DEFC = DEFC || COUNTRIES[Math.floor(Math.random()*COUNTRIES.length)]);
 let dn = null;
 function countryName(c){
   if (lang === 'en') return c.en;
@@ -587,10 +587,10 @@ $('langSel').innerHTML = LANG_ORDER.map(k => '<option value="' + k + '">' + STR[
 
 /* ---------------------------- Save data ---------------------------- */
 const KEY = 'flagwars_ludo_v2';
-let S = { lang:'en', country:'', unlocked:1, stars:{}, wins:0, games:0, points:0, sound:true, sel:1, name:'' };
+let S = { lang:'en', country:'EG', unlocked:1, stars:{}, wins:0, games:0, points:0, sound:true, sel:1, name:'' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 let lang = STR[S.lang] ? S.lang : 'en';
-if (!COUNTRIES.some(c => c.code === S.country)) S.country = COUNTRIES[Math.floor(Math.random()*COUNTRIES.length)][0];
+if (!COUNTRIES.some(c => c.code === S.country)) S.country = 'EG';
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 const T = () => STR[lang];
 
