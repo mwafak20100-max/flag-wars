@@ -587,10 +587,10 @@ $('langSel').innerHTML = LANG_ORDER.map(k => '<option value="' + k + '">' + STR[
 
 /* ---------------------------- Save data ---------------------------- */
 const KEY = 'flagwars_ludo_v2';
-let S = { lang:'en', country:'EG', unlocked:1, stars:{}, wins:0, games:0, points:0, sound:true, sel:1, name:'' };
+let S = { lang:'en', country:'', unlocked:1, stars:{}, wins:0, games:0, points:0, sound:true, sel:1, name:'' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 let lang = STR[S.lang] ? S.lang : 'en';
-if (!COUNTRIES.some(c => c.code === S.country)) S.country = 'EG';
+if (!COUNTRIES.some(c => c.code === S.country)) S.country = COUNTRIES[Math.floor(Math.random()*COUNTRIES.length)][0];
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 const T = () => STR[lang];
 
