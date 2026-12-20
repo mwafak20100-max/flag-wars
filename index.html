@@ -461,7 +461,7 @@ function countryName(c){
 /* ---------------------------- Strings ----------------------------
    Language set follows the biggest ludo audiences: India, Indonesia, Pakistan, Egypt / Arab world, Latin America. */
 const STR = {
-en:{ dir:'ltr', name:'English', title:'Flag Wars', play:'Play', level:'Level', levels:'Levels', yourCountry:'Your country', change:'Change',
+en:{ dir:'ltr', name:'English', title:'Flag Wars', you:'You', play:'Play', level:'Level', levels:'Levels', yourCountry:'Your country', change:'Change',
   pick:'Pick your country', search:'Search for a country...', noCountry:'No country matches that name',
   wins:'Wins', games:'Games', points:'Points', easy:'Easy', medium:'Medium', hard:'Hard',
   tokens:n=>`${n} tokens`, heroSub:l=>`Level ${l} - ludo against 3 countries`,
@@ -481,7 +481,7 @@ en:{ dir:'ltr', name:'English', title:'Flag Wars', play:'Play', level:'Level', l
   friendChip:'a friend\'s match', friendShareText:`I stopped here in Flag Wars - take my place and finish it:`, friendBack:'Send it back', friendOwn:'Play your own game', friendAsk:'Ask a friend to finish it',
   friendOpen:'You are playing a friend\'s match - continue from where they stopped', friendWait:'Wait for your turn, then send it', friendCopied:'Link copied - send it to a friend',
   friendTurn:'Your turn - this is your friend\'s match', friendWinNote:'You finished your friend\'s match and won. Send it back so they see it.', friendLoseNote:'You finished your friend\'s match and lost. Send it back so they see it.' },
-ar:{ dir:'rtl', name:'العربية', title:'حرب الأعلام', play:'العب', level:'المستوى', levels:'المستويات', yourCountry:'دولتك', change:'غيّر',
+ar:{ dir:'rtl', name:'العربية', title:'حرب الأعلام', you:'أنت', play:'العب', level:'المستوى', levels:'المستويات', yourCountry:'دولتك', change:'غيّر',
   pick:'اختر دولتك', search:'ابحث عن دولة...', noCountry:'مفيش دولة بالاسم ده',
   wins:'فوز', games:'مباريات', points:'نقاط', easy:'سهل', medium:'متوسط', hard:'صعب',
   tokens:n=>`${n} أحجار`, heroSub:l=>`المستوى ${l} - لودو ضد 3 دول`,
@@ -501,7 +501,7 @@ ar:{ dir:'rtl', name:'العربية', title:'حرب الأعلام', play:'ال
   friendChip:'لعبة صاحبك', friendShareText:`وقفت هنا في حرب الأعلام - خد مكاني وكمّل:`, friendBack:'ابعتها له', friendOwn:'العب لعبتك', friendAsk:'اطلب من صاحبك يكمّلها',
   friendOpen:'بتلعب لعبة صاحبك - كمّل من المكان اللي وقف فيه', friendWait:'استنى دورك وبعدين ابعت', friendCopied:'اللينك اتنسخ - ابعته لصاحبك',
   friendTurn:'دورك - دي لعبة صاحبك', friendWinNote:'خلصت لعبة صاحبك وكسبت. ابعتهاله يشوف النتيجة.', friendLoseNote:'خلصت لعبة صاحبك وخسرت. ابعتهاله يشوف النتيجة.' },
-hi:{ dir:'ltr', name:'हिन्दी', title:'फ्लैग वॉर्स', play:'खेलें', level:'लेवल', levels:'लेवल', yourCountry:'आपका देश', change:'बदलें',
+hi:{ dir:'ltr', name:'हिन्दी', title:'फ्लैग वॉर्स', you:'आप', play:'खेलें', level:'लेवल', levels:'लेवल', yourCountry:'आपका देश', change:'बदलें',
   pick:'अपना देश चुनें', search:'देश खोजें...', noCountry:'कोई देश नहीं मिला',
   wins:'जीत', games:'गेम', points:'अंक', easy:'आसान', medium:'मध्यम', hard:'कठिन',
   tokens:n=>`${n} गोटियाँ`, heroSub:l=>`लेवल ${l} - 3 देशों के खिलाफ लूडो`,
@@ -521,7 +521,7 @@ hi:{ dir:'ltr', name:'हिन्दी', title:'फ्लैग वॉर्�
   friendChip:'दोस्त का मैच', friendShareText:`Flag Wars में मैं यहाँ रुका - मेरी जगह खेलकर पूरा करो:`, friendBack:'वापस भेजें', friendOwn:'अपना गेम खेलें', friendAsk:'दोस्त से पूरा करने को कहें',
   friendOpen:'आप दोस्त का मैच खेल रहे हैं - जहाँ उन्होंने छोड़ा वहीं से आगे बढ़ें', friendWait:'अपनी बारी का इंतज़ार करें, फिर भेजें', friendCopied:'लिंक कॉपी हो गया - दोस्त को भेजें',
   friendTurn:'आपकी बारी - यह दोस्त का मैच है', friendWinNote:'आपने दोस्त का मैच पूरा किया और जीते। उन्हें वापस भेजें।', friendLoseNote:'आपने दोस्त का मैच पूरा किया और हारे। उन्हें वापस भेजें।' },
-id:{ dir:'ltr', name:'Indonesia', title:'Perang Bendera', play:'Main', level:'Level', levels:'Level', yourCountry:'Negaramu', change:'Ganti',
+id:{ dir:'ltr', name:'Indonesia', title:'Perang Bendera', you:'Kamu', play:'Main', level:'Level', levels:'Level', yourCountry:'Negaramu', change:'Ganti',
   pick:'Pilih negaramu', search:'Cari negara...', noCountry:'Negara tidak ditemukan',
   wins:'Menang', games:'Game', points:'Poin', easy:'Mudah', medium:'Sedang', hard:'Sulit',
   tokens:n=>`${n} bidak`, heroSub:l=>`Level ${l} - ludo lawan 3 negara`,
@@ -541,7 +541,7 @@ id:{ dir:'ltr', name:'Indonesia', title:'Perang Bendera', play:'Main', level:'Le
   friendChip:'permainan teman', friendShareText:`Saya berhenti di sini di Flag Wars - ambil giliran saya dan selesaikan:`, friendBack:'Kirim balik', friendOwn:'Main game sendiri', friendAsk:'Minta teman menyelesaikannya',
   friendOpen:'Kamu memainkan permainan teman - lanjutkan dari posisi terakhirnya', friendWait:'Tunggu giliranmu dulu, lalu kirim', friendCopied:'Tautan disalin - kirim ke teman',
   friendTurn:'Giliranmu - ini permainan temanmu', friendWinNote:'Kamu menyelesaikan permainan temanmu dan menang. Kirim balik agar dia melihatnya.', friendLoseNote:'Kamu menyelesaikan permainan temanmu dan kalah. Kirim balik agar dia melihatnya.' },
-ur:{ dir:'rtl', name:'اردو', title:'فلیگ وارز', play:'کھیلیں', level:'لیول', levels:'لیولز', yourCountry:'آپ کا ملک', change:'تبدیل',
+ur:{ dir:'rtl', name:'اردو', title:'فلیگ وارز', you:'آپ', play:'کھیلیں', level:'لیول', levels:'لیولز', yourCountry:'آپ کا ملک', change:'تبدیل',
   pick:'اپنا ملک منتخب کریں', search:'ملک تلاش کریں...', noCountry:'کوئی ملک نہیں ملا',
   wins:'جیت', games:'گیمز', points:'پوائنٹس', easy:'آسان', medium:'درمیانہ', hard:'مشکل',
   tokens:n=>`${n} گوٹیاں`, heroSub:l=>`لیول ${l} - 3 ممالک کے خلاف لوڈو`,
@@ -561,7 +561,7 @@ ur:{ dir:'rtl', name:'اردو', title:'فلیگ وارز', play:'کھیلیں',
   friendChip:'دوست کا میچ', friendShareText:`میں Flag Wars میں یہاں رکا - میری جگہ کھیل کر مکمل کریں:`, friendBack:'واپس بھیجیں', friendOwn:'اپنا گیم کھیلیں', friendAsk:'کسی دوست سے مکمل کرنے کو کہیں',
   friendOpen:'آپ دوست کا میچ کھیل رہے ہیں - جہاں انہوں نے چھوڑا وہیں سے آگے بڑھیں', friendWait:'اپنی باری کا انتظار کریں، پھر بھیجیں', friendCopied:'لنک کاپی ہو گیا - دوست کو بھیجیں',
   friendTurn:'آپ کی باری - یہ دوست کا میچ ہے', friendWinNote:'آپ نے دوست کا میچ مکمل کیا اور جیتے۔ انہیں واپس بھیجیں۔', friendLoseNote:'آپ نے دوست کا میچ مکمل کیا اور ہارے۔ انہیں واپس بھیجیں۔' },
-es:{ dir:'ltr', name:'Español', title:'Guerra de Banderas', play:'Jugar', level:'Nivel', levels:'Niveles', yourCountry:'Tu país', change:'Cambiar',
+es:{ dir:'ltr', name:'Español', title:'Guerra de Banderas', you:'Tú', play:'Jugar', level:'Nivel', levels:'Niveles', yourCountry:'Tu país', change:'Cambiar',
   pick:'Elige tu país', search:'Busca un país...', noCountry:'Ningún país coincide',
   wins:'Victorias', games:'Partidas', points:'Puntos', easy:'Fácil', medium:'Medio', hard:'Difícil',
   tokens:n=>`${n} fichas`, heroSub:l=>`Nivel ${l} - ludo contra 3 países`,
@@ -590,7 +590,7 @@ const KEY = 'flagwars_ludo_v2';
 let S = { lang:'en', country:'', unlocked:1, stars:{}, wins:0, games:0, points:0, sound:true, sel:1, name:'' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 let lang = STR[S.lang] ? S.lang : 'en';
-if (!COUNTRIES.some(c => c.code === S.country)) S.country = COUNTRIES[Math.floor(Math.random()*COUNTRIES.length)][0];
+if (!COUNTRIES.some(c => c.code === S.country)) S.country = COUNTRIES[Math.floor(Math.random() * COUNTRIES.length)].code;
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 const T = () => STR[lang];
 
@@ -927,8 +927,8 @@ function renderCards(){
     el.classList.toggle('active', G.turn === s && !G.over);
     el.innerHTML = '<img class="flg" alt=""><span class="nm"><b></b><i></i></span><span class="pips"></span>';
     el.querySelector('img').src = flagURL(st.country.code);
-    el.querySelector('b').textContent = countryName(st.country);
-    el.querySelector('i').textContent = st.human ? T().yourCountry : diffLabel(st.diff);
+    el.querySelector('b').textContent = st.human ? (S.name || T().you) : countryName(st.country);
+    el.querySelector('i').textContent = st.human ? '' : diffLabel(st.diff);
     el.querySelector('.pips').innerHTML = G.toks[s].map(t => '<u class="' + (t.p === 57 ? 'on' : '') + '"></u>').join('');
   });
 }
@@ -1073,7 +1073,7 @@ function leaveGame(){ if (G) G.over = true; G = null; paused = false; closeModal
 /* ---------------------------- Menu ---------------------------- */
 function renderMenu(){
   const t = T(), c = byCode(S.country);
-  $('heroFlag').src = flagURL(c.code); $('heroName').textContent = countryName(c);
+  $('heroFlag').src = flagURL(c.code); $('heroName').textContent = (S.name || t.you);
   $('heroSub').textContent = t.heroSub(S.sel);
   setBtn($('playBtn'), 'play', t.play + ' - ' + t.level + ' ' + S.sel);
   setBtn($('changeBtn'), 'flag', t.change);
